@@ -28,7 +28,7 @@ const PRODUCTION_STAGES = [
 
 const CORE_VALUES = [
   {
-    title: "Transparent Deterministic Pricing",
+    title: "Transparent Verified Pricing",
     description:
       "Every quotation is computed from verified material rates, area/BOM formulas, finishing specs, weight-distance transport, and GST—never guesswork.",
     icon: ShieldCheck,

@@ -1,0 +1,101 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
+import { describe, expect, it, vi } from "vitest";
+import { reportsApi } from "@shared/api/erpApi";
+import { systemApi } from "@shared/api/systemApi";
+import { AuthProvider } from "@shared/contexts/AuthContext";
+import { PortalUiProvider } from "@shared/contexts/PortalUiContext";
+import { AppRouter } from "@/routes/AppRouter";
+
+function renderApp(initialPath = "/") {
+  sessionStorage.clear();
+  localStorage.clear();
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <PortalUiProvider>
+          <MemoryRouter initialEntries={[initialPath]}>
+            <AppRouter />
+          </MemoryRouter>
+        </PortalUiProvider>
+      </AuthProvider>
+    </QueryClientProvider>
+  );
+}
+
+describe("Sree Selvan Industries Admin Application", () => {
+  it("renders Admin Login as the entry point at / and opens dashboard after login", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(systemApi, "getHealth").mockResolvedValue({
+      applicationName: "Sree Selvan Industries",
+      status: "OPERATIONAL",
+      databaseStatus: "UP",
+      configuredRolesCount: 8,
+      configuredSettingsCount: 7,
+      activeProfiles: ["dev"],
+      serverTimeUtc: "2026-12-10T03:30:00Z",
+    });
+    vi.spyOn(systemApi, "getPublicInfo").mockResolvedValue({
+      companyName: "Sree Selvan Industries",
+      tagline: "Smart Steel Fabrication & Business Management",
+      address:
+        "324, Nasiyanur Road, Narayanavalasu, Erode, Tamil Nadu 638011, India.",
+      currency: "INR",
+      currentPhase: "Production",
+      publicSettings: {},
+      availableRoles: ["OWNER", "ADMIN"],
+      moduleRoadmap: [
+        {
+          module: "Core Business Operations",
+          phase: "Phase 1",
+          status: "COMPLETED",
+        },
+      ],
+    });
+    vi.spyOn(reportsApi, "overview").mockResolvedValue({
+      totalCustomers: 10,
+      totalProducts: 30,
+      totalRawMaterials: 15,
+      lowStockMaterialsCount: 2,
+      rawMaterialInventoryValue: 250000,
+      totalQuotations: 5,
+      approvedQuotations: 3,
+      totalOrders: 4,
+      activeWorkOrders: 2,
+      totalDeliveries: 2,
+      totalBilledRevenue: 500000,
+      totalGstCollected: 90000,
+      totalCollectedPayments: 400000,
+      outstandingReceivables: 100000,
+      ordersByStatus: {},
+      workOrdersByStage: {},
+    });
+
+    renderApp("/");
+
+    expect(screen.getByRole("heading", { name: /Admin Login/i })).toBeInTheDocument();
+    expect(screen.queryByText("OPERATIONAL")).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/Customer Portal|Request Quote/i);
+
+    await user.type(screen.getByLabelText(/Username/i), "admin@123");
+    await user.type(screen.getByLabelText(/^Password$/i), "admin@123");
+    await user.click(screen.getByRole("button", { name: /^LOGIN$/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText("OPERATIONAL")).toBeInTheDocument();
+      expect(screen.getByText("OWNER")).toBeInTheDocument();
+    });
+    expect(document.body.textContent).not.toMatch(/Spring Boot|PostgreSQL|Flyway|RBAC|Phase 2|Phase 3/i);
+  });
+
+  it("blocks unauthenticated direct access to /dashboard", () => {
+    renderApp("/dashboard");
+    expect(screen.getByRole("heading", { name: /Admin Login/i })).toBeInTheDocument();
+  });
+});

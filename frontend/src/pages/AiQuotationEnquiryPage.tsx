@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { Bot, Calculator, CheckCircle2, Loader2, RotateCcw, Send, Sparkles, Wrench } from "lucide-react";
+import { Bot, Calculator, CheckCircle2, Loader2, RotateCcw, Send, Sparkles } from "lucide-react";
 import { phase4Api, type AiEnquiryThread, type QuoteCalculationResult } from "@/api/phase4Api";
 import { CATEGORY_PRICING_BASIS } from "@/components/common/CategoryPricingBasis";
 import { useAuth } from "@/contexts/AuthContext";
@@ -12,10 +11,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-const TOOL_LABELS: Record<string, string> = {
-  lookup_catalog_and_rates: "Catalog & Rates Lookup",
-  update_enquiry_specs: "Spec Extraction",
-  calculate_fabrication_cost: "Cost Calculator",
+const STATUS_LABELS: Record<string, string> = {
+  COLLECTING_REQUIREMENTS: "Collecting Details",
+  READY_FOR_PRICING: "Ready for Pricing",
+  QUOTED: "Quoted",
+  CLOSED: "Closed",
+  CANCELLED: "Cancelled",
+};
+
+const MODE_LABELS: Record<string, string> = {
+  AREA_BASED: "Sq.ft. Rate",
+  MATERIAL_BASED: "Weight (Kg)",
+  BOTH: "Sq.ft. + Kg",
 };
 
 const QUICK_REFINEMENTS = [
@@ -34,13 +41,6 @@ function formatInr(value: number | string | null | undefined): string {
 export function AiQuotationEnquiryPage({ mode = "ai" }: { mode?: "ai" | "enquiry" }) {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<"ai" | "calculator">("ai");
-
-  const agentStatusQuery = useQuery({
-    queryKey: ["ai-agent-status"],
-    queryFn: () => phase4Api.getAgentStatus(),
-    retry: false,
-  });
-  const agentStatus = agentStatusQuery.data;
   const isStaff = Boolean(user?.roles?.some((r) => ["OWNER", "ADMIN", "MANAGER"].includes(r)));
 
   // AI Chat / Enquiry state
@@ -181,28 +181,14 @@ export function AiQuotationEnquiryPage({ mode = "ai" }: { mode?: "ai" | "enquiry
             <div className="flex flex-wrap items-center gap-2">
               <Badge className="border border-amber-400/40 bg-amber-500/20 text-amber-200">
                 <Sparkles className="mr-1.5 h-3.5 w-3.5" />
-                AI-Assisted Fabrication Intake &amp; Deterministic Pricing
+                Instant Fabrication Quote &amp; Cost Estimate
               </Badge>
-              {agentStatus && (
-                <Badge
-                  className={
-                    agentStatus.mode === "GEMINI_AGENT"
-                      ? "border border-emerald-400/40 bg-emerald-500/20 text-emerald-200"
-                      : "border border-sky-400/40 bg-sky-500/20 text-sky-200"
-                  }
-                >
-                  <Bot className="mr-1.5 h-3.5 w-3.5" />
-                  {agentStatus.mode === "GEMINI_AGENT"
-                    ? `AI Agent Active · ${agentStatus.model}`
-                    : "Deterministic Cost Agent"}
-                </Badge>
-              )}
             </div>
             <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">
-              {mode === "ai" ? "AI Steel Quotation Agent" : "Custom Fabrication Enquiry & Estimator"}
+              {mode === "ai" ? "AI Steel Quotation Assistant" : "Custom Fabrication Enquiry & Estimator"}
             </h1>
             <p className="text-sm text-slate-300">
-              Chat in plain language (English or Tanglish like &ldquo;14x6.5 adi gate&rdquo; or &ldquo;15 steps staircase&rdquo;) — our AI quotation agent looks up live workshop rates and runs backend cost tools for accurate GST estimates.
+              Chat in plain language (English or Tanglish like &ldquo;14x6.5 adi gate&rdquo; or &ldquo;15 steps staircase&rdquo;) to get itemized workshop pricing and accurate GST estimates in seconds.
             </p>
           </div>
 
@@ -335,57 +321,21 @@ export function AiQuotationEnquiryPage({ mode = "ai" }: { mode?: "ai" | "enquiry
                 ) : (
                   <div className="space-y-4">
                     <div className="max-h-96 space-y-3 overflow-y-auto rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 sm:p-4">
-                      {thread.messages.map((m) => {
-                        const tools =
-                          m.senderRole !== "CUSTOMER" && Array.isArray(m.structuredData?.toolsUsed)
-                            ? (m.structuredData.toolsUsed as string[])
-                            : [];
-                        const msgAgentMode =
-                          m.senderRole !== "CUSTOMER" && typeof m.structuredData?.agentMode === "string"
-                            ? m.structuredData.agentMode
-                            : null;
-                        return (
-                          <div
-                            key={m.id}
-                            className={`rounded-lg p-3 text-sm ${
-                              m.senderRole === "CUSTOMER"
-                                ? "ml-4 bg-[#2563EB] text-white sm:ml-8"
-                                : "mr-2 border border-[#E2E8F0] bg-white text-[#0F172A] sm:mr-8"
-                            }`}
-                          >
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <p className="text-[11px] font-semibold opacity-75">
-                                {m.senderRole === "CUSTOMER" ? "You" : "Sree Selvan AI Quotation Agent"}
-                              </p>
-                              {msgAgentMode && (
-                                <span
-                                  className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
-                                    msgAgentMode === "GEMINI_AGENT"
-                                      ? "bg-emerald-50 text-emerald-700"
-                                      : "bg-slate-100 text-slate-600"
-                                  }`}
-                                >
-                                  {msgAgentMode === "GEMINI_AGENT" ? "Gemini Tool Agent" : "Deterministic Engine"}
-                                </span>
-                              )}
-                            </div>
-                            <p className="mt-1 whitespace-pre-line break-words leading-relaxed">{m.messageText}</p>
-                            {tools.length > 0 && (
-                              <div className="mt-2 flex flex-wrap gap-1 border-t border-slate-100 pt-2">
-                                {tools.map((t) => (
-                                  <span
-                                    key={t}
-                                    className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-medium text-orange-800"
-                                  >
-                                    <Wrench className="h-2.5 w-2.5" />
-                                    {TOOL_LABELS[t] ?? t}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
+                      {thread.messages.map((m) => (
+                        <div
+                          key={m.id}
+                          className={`rounded-lg p-3 text-sm ${
+                            m.senderRole === "CUSTOMER"
+                              ? "ml-4 bg-[#2563EB] text-white sm:ml-8"
+                              : "mr-2 border border-[#E2E8F0] bg-white text-[#0F172A] sm:mr-8"
+                          }`}
+                        >
+                          <p className="text-[11px] font-semibold opacity-75">
+                            {m.senderRole === "CUSTOMER" ? "You" : "Sree Selvan Quotation Assistant"}
+                          </p>
+                          <p className="mt-1 whitespace-pre-line break-words leading-relaxed">{m.messageText}</p>
+                        </div>
+                      ))}
                       {aiLoading && (
                         <div className="mr-4 flex items-center gap-2 rounded-lg border border-dashed border-orange-300 bg-orange-50/70 p-3 text-xs font-medium text-orange-900 sm:mr-8">
                           <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#F97316]" />
@@ -440,7 +390,7 @@ export function AiQuotationEnquiryPage({ mode = "ai" }: { mode?: "ai" | "enquiry
                       <div className="flex items-center justify-between gap-3">
                         <span className="text-[#64748B]">Status</span>
                         <Badge variant={thread.missingFields.length === 0 ? "success" : "warning"}>
-                          {thread.enquiry.status}
+                          {STATUS_LABELS[thread.enquiry.status] ?? thread.enquiry.status.replaceAll("_", " ")}
                         </Badge>
                       </div>
                       <div className="flex justify-between gap-3">
@@ -606,7 +556,7 @@ export function AiQuotationEnquiryPage({ mode = "ai" }: { mode?: "ai" | "enquiry
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Card className="border-white/15 bg-white/95 shadow-2xl backdrop-blur-md">
               <CardHeader>
-                <CardTitle className="text-lg">Deterministic Steel Quote Calculator</CardTitle>
+                <CardTitle className="text-lg">Instant Steel Quote Calculator</CardTitle>
                 <CardDescription>Compute exact area, finishing, installation, transport, and 18% GST.</CardDescription>
               </CardHeader>
               <CardContent>
@@ -732,7 +682,7 @@ export function AiQuotationEnquiryPage({ mode = "ai" }: { mode?: "ai" | "enquiry
                   </div>
                   <div className="sm:col-span-2">
                     <Button type="submit" disabled={calcLoading} className="w-full">
-                      {calcLoading ? "Calculating..." : "Calculate Deterministic Estimate"}
+                      {calcLoading ? "Calculating..." : "Calculate Estimate"}
                     </Button>
                   </div>
                 </form>
@@ -783,7 +733,7 @@ export function AiQuotationEnquiryPage({ mode = "ai" }: { mode?: "ai" | "enquiry
                       <span>₹{calcResult.gstAmount}</span>
                     </div>
                     <div className="flex justify-between border-t border-[#E2E8F0] pt-2 text-base font-bold text-[#0F172A]">
-                      <span>Estimated Total ({calcResult.appliedCalculationMode})</span>
+                      <span>Estimated Total ({MODE_LABELS[calcResult.appliedCalculationMode] ?? calcResult.appliedCalculationMode})</span>
                       <span>₹{calcResult.totalAmount}</span>
                     </div>
                     {workCategory === "STAIRCASE" && (

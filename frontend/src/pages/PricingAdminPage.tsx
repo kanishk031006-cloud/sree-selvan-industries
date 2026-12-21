@@ -358,9 +358,9 @@ export function PricingAdminPage() {
                 onChange={(e) => setRuleMethod(e.target.value as "AREA_BASED" | "MATERIAL_BASED" | "CUSTOM_OVERRIDE")}
                 className="h-9 rounded-md border border-[#E2E8F0] bg-white px-2 text-xs"
               >
-                <option value="AREA_BASED">AREA_BASED</option>
-                <option value="MATERIAL_BASED">MATERIAL_BASED</option>
-                <option value="CUSTOM_OVERRIDE">CUSTOM_OVERRIDE</option>
+                <option value="AREA_BASED">Area (Sq.ft.)</option>
+                <option value="MATERIAL_BASED">Weight (Kg)</option>
+                <option value="CUSTOM_OVERRIDE">Custom Override</option>
               </select>
               <Input type="number" placeholder="Area Rate" value={areaRate} onChange={(e) => setAreaRate(e.target.value)} required />
               <div className="flex gap-2">

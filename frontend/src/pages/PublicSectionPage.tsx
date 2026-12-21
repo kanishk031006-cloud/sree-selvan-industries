@@ -3,7 +3,6 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link } from "react-router-dom";
 import { CheckCircle2, Lock, Wrench } from "lucide-react";
-import { SampleDataBanner } from "@/components/common/SampleDataBanner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -61,18 +60,15 @@ export function PublicSectionPage({
         <p className="text-base text-[#475569]">{description}</p>
       </div>
 
-      <SampleDataBanner />
-
       {showEnquiryPreview ? (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Wrench className="h-5 w-5 text-[#F97316]" />
-              Fabrication Specification Form (Zod Schema Verification)
+              Fabrication Specification Form
             </CardTitle>
             <CardDescription>
-              Demonstrates Phase 1 React Hook Form + Zod client validation.
-              Database submission endpoints go live in Phase 2 &amp; Phase 4.
+              Share your fabrication dimensions and delivery details to request an estimate.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -151,8 +147,7 @@ export function PublicSectionPage({
 
               <div className="sm:col-span-2 flex items-center justify-between pt-2">
                 <span className="text-xs text-[#475569]">
-                  Final rates and weights are always calculated by backend
-                  services.
+                  Final rates and weights are verified by our workshop team.
                 </span>
                 <Button type="submit">Validate Specifications</Button>
               </div>
@@ -165,7 +160,7 @@ export function PublicSectionPage({
                   Specification validated for{" "}
                   <strong>{validatedDraft.fullName}</strong> (
                   {validatedDraft.widthFt}ft &times; {validatedDraft.heightFt}
-                  ft). Ready for Phase 2/4 backend API submission.
+                  ft). Ready for workshop review and quotation.
                 </div>
               </div>
             )}
@@ -174,11 +169,9 @@ export function PublicSectionPage({
       ) : (
         <Card>
           <CardHeader>
-            <CardTitle>Module Scheduled for {phase}</CardTitle>
+            <CardTitle>Module Coming Soon</CardTitle>
             <CardDescription>
-              The database tables and Flyway schema for this module are already
-              provisioned in Phase 1. Business APIs and interactive UI will be
-              activated sequentially.
+              This section is being prepared and will be available shortly.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-3">
@@ -215,7 +208,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
               : "Customer Registration"}
           </CardTitle>
           <CardDescription>
-            JWT authentication &amp; RBAC endpoints will activate in Phase 2.
+            Sign in with your email address or mobile number.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -257,8 +250,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" }) {
 
             {validated && (
               <p className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-                Form validation passed. Live JWT login (`POST /api/v1/auth/login`)
-                is scheduled for Phase 2.
+                Your details look valid. Please use the main Sign In page to continue.
               </p>
             )}
           </form>

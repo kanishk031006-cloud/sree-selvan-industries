@@ -69,7 +69,7 @@ export function EmployeesAdminPage() {
     <div className="space-y-6">
       <PageHeader
         title="Employees & Staff Provisioning"
-        description="Manage workshop fabricators, welders, supervisors, RBAC roles, and daily availability."
+        description="Manage workshop fabricators, welders, supervisors, access roles, and daily availability."
         actions={
           <Button onClick={() => setShowCreate((v) => !v)} size="sm">
             <Plus className="mr-1.5 h-4 w-4" />

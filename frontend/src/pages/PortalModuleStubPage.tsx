@@ -4,7 +4,6 @@ import { PageHeader } from "@/components/dashboard/PageHeader";
 
 export function PortalModuleStubPage({
   title,
-  phase,
   description,
   portalHome,
   portalLabel,
@@ -27,8 +26,8 @@ export function PortalModuleStubPage({
       />
       <EmptyState
         icon={Hammer}
-        title={`${title} — Scheduled for ${phase}`}
-        description="Relational tables, constraints, and API boundaries are provisioned in Phase 1. Business workflows and interactive CRUD operations will be implemented in this module's phase."
+        title={`${title} — Coming Soon`}
+        description="This section is being prepared. You will be able to manage your workflow here once it goes live."
       />
     </div>
   );

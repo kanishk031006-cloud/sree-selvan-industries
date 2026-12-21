@@ -1,0 +1,48 @@
+import {
+  BarChart3,
+  Bell,
+  Bot,
+  Boxes,
+  Building2,
+  ClipboardCheck,
+  CreditCard,
+  Factory,
+  FileSpreadsheet,
+  FileText,
+  FolderKanban,
+  IndianRupee,
+  LayoutDashboard,
+  Package,
+  Settings,
+  ShoppingCart,
+  Truck,
+  UserCog,
+  Users,
+  Warehouse,
+} from "lucide-react";
+import type { NavItem } from "@shared/types/navigation";
+
+export type { NavItem };
+
+export const ADMIN_NAV_ITEMS: NavItem[] = [
+  { label: "Dashboard", to: "/dashboard", icon: LayoutDashboard },
+  { label: "Customers", to: "/customers", icon: Users },
+  { label: "Projects", to: "/projects-admin", icon: FolderKanban },
+  { label: "Products", to: "/products-admin", icon: Package },
+  { label: "Materials", to: "/materials", icon: Boxes },
+  { label: "Inventory", to: "/inventory", icon: Warehouse },
+  { label: "Suppliers", to: "/suppliers", icon: Building2 },
+  { label: "Purchases", to: "/purchases", icon: ShoppingCart },
+  { label: "Pricing", to: "/pricing", icon: IndianRupee },
+  { label: "AI Enquiries", to: "/ai-enquiries", icon: Bot },
+  { label: "Quotations", to: "/quotations", icon: FileText },
+  { label: "Orders", to: "/orders", icon: ClipboardCheck },
+  { label: "Production", to: "/production", icon: Factory },
+  { label: "Employees", to: "/employees", icon: UserCog },
+  { label: "Invoices", to: "/invoices", icon: FileSpreadsheet },
+  { label: "Payments", to: "/payments", icon: CreditCard },
+  { label: "Deliveries", to: "/deliveries", icon: Truck },
+  { label: "Reports", to: "/reports", icon: BarChart3 },
+  { label: "Notifications", to: "/notifications", icon: Bell },
+  { label: "Settings", to: "/settings", icon: Settings },
+];

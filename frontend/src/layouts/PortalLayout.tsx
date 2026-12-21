@@ -120,7 +120,7 @@ export function PortalLayout({
           </div>
         )}
 
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Sidebar navigation">
+        <nav className="sidebar-scroll flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Sidebar navigation">
           {filteredItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -143,11 +143,6 @@ export function PortalLayout({
                     <span className="truncate">{item.label}</span>
                   )}
                 </span>
-                {!sidebarCollapsed && item.phase !== "Phase 1" && (
-                  <span className="rounded bg-slate-800/80 px-1.5 py-0.5 text-[10px] font-medium text-slate-400 group-hover:text-slate-200">
-                    {item.phase}
-                  </span>
-                )}
               </NavLink>
             );
           })}
@@ -201,7 +196,7 @@ export function PortalLayout({
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <nav className="flex-1 space-y-1 overflow-y-auto overscroll-contain px-3 py-4">
+            <nav className="sidebar-scroll flex-1 space-y-1 overflow-y-auto overscroll-contain px-3 py-4">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -222,7 +217,6 @@ export function PortalLayout({
                       <Icon className="h-4 w-4" />
                       <span>{item.label}</span>
                     </span>
-                    <span className="text-[10px] text-slate-400">{item.phase}</span>
                   </NavLink>
                 );
               })}

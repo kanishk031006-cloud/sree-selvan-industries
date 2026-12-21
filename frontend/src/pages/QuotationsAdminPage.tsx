@@ -204,8 +204,8 @@ export function QuotationsAdminPage() {
                 onChange={(e) => setPricingMethod(e.target.value as "AREA_BASED" | "MATERIAL_BASED")}
                 className="h-9 w-full rounded-md border border-[#E2E8F0] bg-white px-3 text-sm"
               >
-                <option value="AREA_BASED">AREA_BASED (Sq.ft.)</option>
-                <option value="MATERIAL_BASED">MATERIAL_BASED (KG Weight)</option>
+                <option value="AREA_BASED">Area (Sq.ft.)</option>
+                <option value="MATERIAL_BASED">Weight (Kg)</option>
               </select>
             </div>
             <div className="grid grid-cols-3 gap-2">

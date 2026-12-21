@@ -5,7 +5,7 @@ const STATUS_MAP: Record<
   { variant: BadgeProps["variant"]; label?: string }
 > = {
   OPERATIONAL: { variant: "success", label: "Operational" },
-  UP: { variant: "success", label: "Database Connected" },
+  UP: { variant: "success", label: "Online" },
   COMPLETED: { variant: "success", label: "Completed" },
   APPROVED: { variant: "success", label: "Approved" },
   DELIVERED: { variant: "success", label: "Delivered" },

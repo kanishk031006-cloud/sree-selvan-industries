@@ -70,8 +70,9 @@ describe("Sree Selvan Industries Phase 1 Foundation", () => {
     expect(document.body.textContent).not.toMatch(/INDUSTRIX/i);
 
     await waitFor(() => {
-      expect(screen.getByText(/Database Connected/i)).toBeInTheDocument();
+      expect(screen.getByText(/Custom Fabrication & GST Billing/i)).toBeInTheDocument();
     });
+    expect(document.body.textContent).not.toMatch(/Spring Boot|PostgreSQL|Database Connected|RBAC/i);
 
     // Clicking Dashboard button displays Admin Portal and Customer Portal
     const user = userEvent.setup();
@@ -297,15 +298,8 @@ describe("Sree Selvan Industries Phase 1 Foundation", () => {
     expect(stepLine.lineTotal).toBe(40710);
   });
 
-  it("renders AI quotation agent status, tool badges, and step-rate cost breakdown", async () => {
+  it("hides backend details on AI quotation page and renders step-rate cost breakdown", async () => {
     const user = userEvent.setup();
-    const statusSpy = vi.spyOn(phase4Api, "getAgentStatus").mockResolvedValue({
-      enabled: true,
-      provider: "gemini",
-      model: "gemini-2.5-flash",
-      mode: "GEMINI_AGENT",
-      tools: ["lookup_catalog_and_rates", "update_enquiry_specs", "calculate_fabrication_cost"],
-    });
     const startSpy = vi.spyOn(phase4Api, "startAiEnquiry").mockResolvedValue({
       enquiry: {
         id: "enq-1",
@@ -368,7 +362,8 @@ describe("Sree Selvan Industries Phase 1 Foundation", () => {
     try {
       renderApp("/ai-quotation");
 
-      expect(await screen.findByText(/AI Agent Active · gemini-2.5-flash/i)).toBeInTheDocument();
+      expect(screen.getByText(/Instant Fabrication Quote & Cost Estimate/i)).toBeInTheDocument();
+      expect(document.body.textContent).not.toMatch(/gemini|deterministic|backend|tool agent/i);
 
       await user.type(screen.getByLabelText(/Your Name/i), "Ramesh");
       await user.type(screen.getByLabelText(/Mobile Number/i), "9842212345");
@@ -376,12 +371,11 @@ describe("Sree Selvan Industries Phase 1 Foundation", () => {
       await user.click(screen.getByRole("button", { name: /Ask AI Agent & Calculate Cost/i }));
 
       expect(await screen.findByText(/Estimated 14-step MS staircase/i)).toBeInTheDocument();
-      expect(screen.getByText("Spec Extraction")).toBeInTheDocument();
-      expect(screen.getByText("Cost Calculator")).toBeInTheDocument();
+      expect(screen.getByText("Ready for Pricing")).toBeInTheDocument();
       expect(screen.getByText(/Staircase Step-Rate Estimate \(14 steps\)/i)).toBeInTheDocument();
       expect(screen.getByText("₹66,829.30")).toBeInTheDocument();
+      expect(document.body.textContent).not.toMatch(/gemini|deterministic|Spec Extraction|Cost Calculator|READY_FOR_PRICING/i);
     } finally {
-      statusSpy.mockRestore();
       startSpy.mockRestore();
     }
   });

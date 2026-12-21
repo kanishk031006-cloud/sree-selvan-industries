@@ -128,7 +128,11 @@ public class CatalogSeedInitializer implements ApplicationRunner {
                 new String[]{"SS-SHEETS", "SS Sheets & Plates", "Stainless steel Grade 304/316 sheets (0.5-6 mm)"},
                 new String[]{"MS-PIPES", "MS Hollow & Square Pipes", "Mild steel square and rectangular tubes"},
                 new String[]{"SS-PIPES", "SS Round & Square Pipes", "Stainless steel 304 round and square tubes"},
-                new String[]{"MS-SECTIONS", "MS Angles, Flats, Rods & Channels", "Structural L-angles, flats, round rods, C-channels"}
+                new String[]{"MS-SECTIONS", "MS Angles, Flats, Rods & Channels", "Structural L-angles, flats, round rods, C-channels"},
+                new String[]{"WELD-CONS", "Welding Consumables", "Arc electrodes, MIG wires, and SS TIG filler rods"},
+                new String[]{"PAINT-FIN", "Paints, Primers & Coatings", "Red oxide primers, enamel topcoats, and powder coatings"},
+                new String[]{"FAST-HW", "Fasteners, Hinges & Hardware", "Heavy gate hinges, anchor bolts, and cutting discs"},
+                new String[]{"ROOF-SHEET", "Roofing Sheets & Purlins", "Colour-coated GI roofing sheets and polycarbonate panels"}
         );
         Map<String, UUID> ids = new LinkedHashMap<>();
         for (String[] def : defs) {
@@ -167,7 +171,18 @@ public class CatalogSeedInitializer implements ApplicationRunner {
                 new MatSeed("SS001", "SS-SHEETS", "SS Sheet 1.5 mm (Grade 304)", "Stainless Steel", "4 x 8 ft Hairline / Matte Sheet (0.5-6 mm)", "SS 304", "1.5", UnitOfMeasure.KG, "1.0", "75", "200", "235.00", "285.00", "Kg / Sheet", "310", "Bay S-1"),
                 new MatSeed("SS002", "SS-SHEETS", "SS Heavy Sheet 3 mm (Grade 304)", "Stainless Steel", "4 x 8 ft 2B Finish Plate", "SS 304", "3.0", UnitOfMeasure.KG, "1.0", "60", "180", "245.00", "296.00", "Kg / Sheet", "220", "Bay S-2"),
                 new MatSeed("SS003", "SS-PIPES", "SS Round Pipe 1.5 inch", "Stainless Steel", "1.5 inch OD Grade 304 Tube", "SS 304", "1.5", UnitOfMeasure.KG, "1.0", "60", "180", "240.00", "295.00", "Kg / Feet", "210", "Rack S-1"),
-                new MatSeed("SS004", "SS-PIPES", "SS Round Pipe 2 inch", "Stainless Steel", "2 inch OD Handrail Grade 304 Tube", "SS 304", "2.0", UnitOfMeasure.KG, "1.0", "50", "150", "246.00", "302.00", "Kg / Feet", "175", "Rack S-2")
+                new MatSeed("SS004", "SS-PIPES", "SS Round Pipe 2 inch", "Stainless Steel", "2 inch OD Handrail Grade 304 Tube", "SS 304", "2.0", UnitOfMeasure.KG, "1.0", "50", "150", "246.00", "302.00", "Kg / Feet", "175", "Rack S-2"),
+                new MatSeed("WC001", "WELD-CONS", "E6013 Welding Electrode 3.15 mm", "Consumables", "Mild steel general-purpose arc welding rods (5 kg box)", "AWS E6013", "3.15", UnitOfMeasure.BOX, "5.0", "15", "40", "460.00", "560.00", "Box", "45", "Store W-1"),
+                new MatSeed("WC002", "WELD-CONS", "MIG Welding Wire ER70S-6 0.8 mm", "Consumables", "Copper-coated solid MIG wire spool (15 kg)", "ER70S-6", "0.8", UnitOfMeasure.KG, "1.0", "30", "90", "145.00", "180.00", "Kg", "120", "Store W-2"),
+                new MatSeed("WC003", "WELD-CONS", "SS TIG Filler Rod 308L 1.6 mm", "Consumables", "Stainless steel 304/308L TIG welding rod (5 kg pack)", "ER308L", "1.6", UnitOfMeasure.KG, "1.0", "10", "30", "410.00", "495.00", "Kg", "35", "Store W-3"),
+                new MatSeed("PF001", "PAINT-FIN", "Red Oxide Metal Primer", "Coatings", "Anti-corrosion zinc chromate red oxide primer", "IS 2074", "0.0", UnitOfMeasure.LITRE, "1.2", "20", "60", "210.00", "265.00", "Litre", "60", "Store P-1"),
+                new MatSeed("PF002", "PAINT-FIN", "Epoxy Enamel Topcoat", "Coatings", "Weather-resistant industrial enamel finish paint", "Industrial Grade", "0.0", UnitOfMeasure.LITRE, "1.1", "15", "45", "340.00", "425.00", "Litre", "40", "Store P-2"),
+                new MatSeed("PF003", "PAINT-FIN", "Powder Coating Powder - Matte Black", "Coatings", "Exterior-grade polyester thermoset powder coat", "Polyester Matte", "0.0", UnitOfMeasure.KG, "1.0", "25", "75", "285.00", "360.00", "Kg", "75", "Store P-3"),
+                new MatSeed("FH001", "FAST-HW", "MS Heavy Gate Hinges 4 inch", "Hardware", "Heavy-duty weld-on barrel hinges for compound gates", "MS Machined", "4.0", UnitOfMeasure.PIECE, "0.65", "40", "120", "75.00", "110.00", "Piece", "140", "Bin H-1"),
+                new MatSeed("FH002", "FAST-HW", "Anchor Fasteners M10x100 mm", "Hardware", "Expansion wedge anchor bolts for structural base plates", "SS/Zinc", "10.0", UnitOfMeasure.PIECE, "0.12", "100", "300", "22.00", "35.00", "Piece", "400", "Bin H-2"),
+                new MatSeed("FH003", "FAST-HW", "Cutting Wheel 4 inch", "Hardware", "Reinforced abrasive metal cut-off disc (107 x 1 mm)", "WA60", "1.0", UnitOfMeasure.PIECE, "0.03", "100", "300", "18.00", "28.00", "Piece", "350", "Bin H-3"),
+                new MatSeed("RS001", "ROOF-SHEET", "Colour-Coated GI Roofing Sheet 0.5 mm", "Roofing", "Trapezoidal profile pre-painted galvanized steel sheet", "PPGI 0.5 mm", "0.5", UnitOfMeasure.SQFT, "0.48", "300", "1000", "48.00", "64.00", "Sq.ft.", "1200", "Yard R-1"),
+                new MatSeed("RS002", "ROOF-SHEET", "Polycarbonate Translucent Sheet 2 mm", "Roofing", "UV-protected skylight roofing sheet for industrial sheds", "PC Solid 2 mm", "2.0", UnitOfMeasure.SQFT, "0.24", "100", "300", "85.00", "115.00", "Sq.ft.", "360", "Yard R-2")
         );
 
         for (MatSeed seed : materials) {

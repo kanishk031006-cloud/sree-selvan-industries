@@ -473,7 +473,7 @@ export function PublicLayout() {
               <BrandLogo darkSurface />
               <p className="text-sm leading-relaxed text-slate-400">
                 Smart Steel Fabrication &amp; Business Management platform
-                connecting enquiries, deterministic quotations, inventory,
+                connecting enquiries, transparent quotations, inventory,
                 production, billing, and deliveries.
               </p>
             </div>
@@ -522,7 +522,7 @@ export function PublicLayout() {
             </p>
             <p className="inline-flex items-center gap-1.5 text-slate-400">
               <ShieldCheck className="h-4 w-4 text-[#16A34A]" />
-              Backend-enforced pricing, inventory &amp; GST compliance
+              Transparent pricing, quality materials &amp; GST compliance
             </p>
           </div>
         </div>

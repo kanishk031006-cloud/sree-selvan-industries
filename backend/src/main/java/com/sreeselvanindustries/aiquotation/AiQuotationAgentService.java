@@ -52,8 +52,7 @@ public class AiQuotationAgentService {
     public static final List<String> AGENT_TOOLS = List.of(
             TOOL_LOOKUP_CATALOG,
             TOOL_UPDATE_SPECS,
-            TOOL_CALCULATE_COST
-    );
+            TOOL_CALCULATE_COST);
 
     private static final String GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models/";
     private static final int MAX_TOOL_ROUNDS = 4;
@@ -67,32 +66,25 @@ public class AiQuotationAgentService {
 
     private static final Pattern DIMENSION_PATTERN = Pattern.compile(
             "(\\d+(?:\\.\\d+)?)\\s*(?:ft|feet|adi|')?\\s*(?:x|\\*|by)\\s*(\\d+(?:\\.\\d+)?)\\s*(?:ft|feet|adi|')?",
-            Pattern.CASE_INSENSITIVE
-    );
+            Pattern.CASE_INSENSITIVE);
     private static final Pattern QUANTITY_PATTERN = Pattern.compile(
             "\\b(\\d+)\\s*(?:nos|units|pieces|pcs|gates|windows|grills|sets|flights|staircases)\\b",
-            Pattern.CASE_INSENSITIVE
-    );
+            Pattern.CASE_INSENSITIVE);
     private static final Pattern STEPS_PATTERN = Pattern.compile(
             "\\b(\\d+)\\s*[- ]?\\s*(?:steps?|padigal|padi)\\b",
-            Pattern.CASE_INSENSITIVE
-    );
+            Pattern.CASE_INSENSITIVE);
     private static final Pattern STEP_RATE_PATTERN = Pattern.compile(
             "(?:step\\s*rate|per\\s*step|@)\\s*(?:rs\\.?|inr|₹)?\\s*(\\d{3,6}(?:\\.\\d+)?)",
-            Pattern.CASE_INSENSITIVE
-    );
+            Pattern.CASE_INSENSITIVE);
     private static final Pattern WEIGHT_KG_PATTERN = Pattern.compile(
             "\\b(\\d+(?:\\.\\d+)?)\\s*(?:kgs?|kilos?|kilograms?)\\b",
-            Pattern.CASE_INSENSITIVE
-    );
+            Pattern.CASE_INSENSITIVE);
     private static final Pattern WEIGHT_TON_PATTERN = Pattern.compile(
             "\\b(\\d+(?:\\.\\d+)?)\\s*(?:tons?|tonnes?)\\b",
-            Pattern.CASE_INSENSITIVE
-    );
+            Pattern.CASE_INSENSITIVE);
     private static final Pattern DISTANCE_PATTERN = Pattern.compile(
             "\\b(\\d+(?:\\.\\d+)?)\\s*(?:kms?|kilometers?|kilometres?)\\b",
-            Pattern.CASE_INSENSITIVE
-    );
+            Pattern.CASE_INSENSITIVE);
 
     private final AppProperties appProperties;
     private final PricingService pricingService;
@@ -112,8 +104,7 @@ public class AiQuotationAgentService {
             String agentMode,
             List<String> toolsUsed,
             QuoteCalculationResponse estimatedQuote,
-            Map<String, Object> stepQuote
-    ) {
+            Map<String, Object> stepQuote) {
     }
 
     @Autowired
@@ -122,9 +113,9 @@ public class AiQuotationAgentService {
             PricingService pricingService,
             ProductRepository productRepository,
             MaterialRepository materialRepository,
-            ObjectMapper objectMapper
-    ) {
-        this(appProperties, pricingService, productRepository, materialRepository, objectMapper, defaultHttpTransport());
+            ObjectMapper objectMapper) {
+        this(appProperties, pricingService, productRepository, materialRepository, objectMapper,
+                defaultHttpTransport());
     }
 
     AiQuotationAgentService(
@@ -133,8 +124,7 @@ public class AiQuotationAgentService {
             ProductRepository productRepository,
             MaterialRepository materialRepository,
             ObjectMapper objectMapper,
-            GeminiTransport geminiTransport
-    ) {
+            GeminiTransport geminiTransport) {
         this.appProperties = appProperties;
         this.pricingService = pricingService;
         this.productRepository = productRepository;
@@ -156,7 +146,8 @@ public class AiQuotationAgentService {
                     .header("x-goog-api-key", apiKey)
                     .POST(HttpRequest.BodyPublishers.ofString(requestJson, StandardCharsets.UTF_8))
                     .build();
-            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            HttpResponse<String> response = client.send(request,
+                    HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
                 throw new IllegalStateException("Gemini API returned HTTP " + response.statusCode());
             }
@@ -173,16 +164,14 @@ public class AiQuotationAgentService {
                 provider,
                 model,
                 llmConfigured ? "GEMINI_AGENT" : "DETERMINISTIC_AGENT",
-                AGENT_TOOLS
-        );
+                AGENT_TOOLS);
     }
 
     public AgentOutcome runAgent(
             AiEnquiryEntity enquiry,
             List<AiEnquiryMessageEntity> history,
             String latestUserMessage,
-            Map<String, Object> specs
-    ) {
+            Map<String, Object> specs) {
         if (isGeminiEnabled()) {
             try {
                 return runGeminiAgentLoop(enquiry, history, latestUserMessage, specs);
@@ -215,8 +204,7 @@ public class AiQuotationAgentService {
             AiEnquiryEntity enquiry,
             List<AiEnquiryMessageEntity> history,
             String latestUserMessage,
-            Map<String, Object> specs
-    ) throws Exception {
+            Map<String, Object> specs) throws Exception {
         String model = normalizeModel(appProperties.ai().model());
         String apiKey = appProperties.ai().apiKey().trim();
 
@@ -259,7 +247,8 @@ public class AiQuotationAgentService {
                 if (part.hasNonNull("functionCall")) {
                     functionCalls.add(part.get("functionCall"));
                 } else if (part.hasNonNull("text")) {
-                    if (!textBuilder.isEmpty()) textBuilder.append("\n");
+                    if (!textBuilder.isEmpty())
+                        textBuilder.append("\n");
                     textBuilder.append(part.get("text").asText());
                 }
             }
@@ -269,7 +258,8 @@ public class AiQuotationAgentService {
                 break;
             }
 
-            // Preserve the exact model content node (including any thoughtSignature fields on Gemini 2.5+).
+            // Preserve the exact model content node (including any thoughtSignature fields
+            // on Gemini 2.5+).
             contents.add(candidateContent.deepCopy());
 
             ObjectNode functionTurn = contents.addObject();
@@ -292,7 +282,8 @@ public class AiQuotationAgentService {
             }
         }
 
-        // Guarantee specs and deterministic calculation reflect the latest turn even if LLM skipped a tool.
+        // Guarantee specs and deterministic calculation reflect the latest turn even if
+        // LLM skipped a tool.
         if (latestQuote[0] == null && latestStepQuote[0] == null) {
             extractDeterministicSpecs(latestUserMessage, enquiry, specs);
             Map<String, Object> calcOut = executeCalculateTool(Map.of(), enquiry, specs, latestQuote, latestStepQuote);
@@ -314,20 +305,19 @@ public class AiQuotationAgentService {
                 "GEMINI_AGENT",
                 new ArrayList<>(toolsUsed),
                 latestQuote[0],
-                latestStepQuote[0]
-        );
+                latestStepQuote[0]);
     }
 
     private AgentOutcome runDeterministicAgent(
             AiEnquiryEntity enquiry,
             String latestUserMessage,
-            Map<String, Object> specs
-    ) {
+            Map<String, Object> specs) {
         List<String> toolsUsed = new ArrayList<>();
         extractDeterministicSpecs(latestUserMessage, enquiry, specs);
         toolsUsed.add(TOOL_UPDATE_SPECS);
 
-        String searchHint = enquiry.getProductCategoryName() != null ? enquiry.getProductCategoryName() : latestUserMessage;
+        String searchHint = enquiry.getProductCategoryName() != null ? enquiry.getProductCategoryName()
+                : latestUserMessage;
         Map<String, Object> catalogInfo = lookupCatalogAndRates(searchHint, enquiry.getProductCategoryName());
         Object matchedProductsObj = catalogInfo.get("products");
         if (matchedProductsObj instanceof List<?> list && !list.isEmpty()) {
@@ -355,8 +345,7 @@ public class AiQuotationAgentService {
                 "DETERMINISTIC_AGENT",
                 toolsUsed,
                 quoteHolder[0],
-                stepHolder[0]
-        );
+                stepHolder[0]);
     }
 
     private String buildSystemPrompt(AiEnquiryEntity enquiry, Map<String, Object> specs) {
@@ -386,22 +375,21 @@ public class AiQuotationAgentService {
                 - Installation: %s
                 - Location: %s
                 - Extracted Specs JSON: %s
-                """.formatted(
-                enquiry.getEnquiryNumber(),
-                enquiry.getProductCategoryName(),
-                enquiry.getMaterialPreference(),
-                enquiry.getFinishingPreference(),
-                enquiry.getInstallationRequired(),
-                enquiry.getDeliveryLocationText(),
-                specs.toString()
-        );
+                """
+                .formatted(
+                        enquiry.getEnquiryNumber(),
+                        enquiry.getProductCategoryName(),
+                        enquiry.getMaterialPreference(),
+                        enquiry.getFinishingPreference(),
+                        enquiry.getInstallationRequired(),
+                        enquiry.getDeliveryLocationText(),
+                        specs.toString());
     }
 
     private void appendHistoryContents(
             ArrayNode contents,
             List<AiEnquiryMessageEntity> history,
-            String latestUserMessage
-    ) {
+            String latestUserMessage) {
         int start = Math.max(0, history.size() - HISTORY_WINDOW);
         while (start < history.size() && history.get(start).getSenderRole() != EnquirySenderRole.CUSTOMER) {
             start++;
@@ -428,11 +416,13 @@ public class AiQuotationAgentService {
 
         ObjectNode lookup = declarations.addObject();
         lookup.put("name", TOOL_LOOKUP_CATALOG);
-        lookup.put("description", "Search active MS/SS products, raw materials, pricing rules, labour, and finishing rates from the workshop database.");
+        lookup.put("description",
+                "Search active MS/SS products, raw materials, pricing rules, labour, and finishing rates from the workshop database.");
         ObjectNode lookupParams = lookup.putObject("parameters");
         lookupParams.put("type", "OBJECT");
         ObjectNode lookupProps = lookupParams.putObject("properties");
-        lookupProps.putObject("query").put("type", "STRING").put("description", "Keyword such as gate, grill, staircase, truss, ss 304, pipe.");
+        lookupProps.putObject("query").put("type", "STRING").put("description",
+                "Keyword such as gate, grill, staircase, truss, ss 304, pipe.");
         lookupProps.putObject("category").put("type", "STRING").put("description", "Optional work category hint.");
 
         ObjectNode update = declarations.addObject();
@@ -441,13 +431,16 @@ public class AiQuotationAgentService {
         ObjectNode updateParams = update.putObject("parameters");
         updateParams.put("type", "OBJECT");
         ObjectNode updateProps = updateParams.putObject("properties");
-        updateProps.putObject("categoryKey").put("type", "STRING").put("description", "One of GRILL, STAIRCASE, COMPOUND_GATE, TRUSS_WORK, WINDOW, RAILING, GENERAL.");
+        updateProps.putObject("categoryKey").put("type", "STRING").put("description",
+                "One of GRILL, STAIRCASE, COMPOUND_GATE, TRUSS_WORK, WINDOW, RAILING, GENERAL.");
         updateProps.putObject("productCategoryName").put("type", "STRING");
         updateProps.putObject("widthFt").put("type", "NUMBER");
         updateProps.putObject("heightFt").put("type", "NUMBER");
         updateProps.putObject("quantity").put("type", "INTEGER");
-        updateProps.putObject("steps").put("type", "INTEGER").put("description", "Number of staircase steps (for STAIRCASE).");
-        updateProps.putObject("stepRate").put("type", "NUMBER").put("description", "Custom INR rate per step if requested.");
+        updateProps.putObject("steps").put("type", "INTEGER").put("description",
+                "Number of staircase steps (for STAIRCASE).");
+        updateProps.putObject("stepRate").put("type", "NUMBER").put("description",
+                "Custom INR rate per step if requested.");
         updateProps.putObject("estimatedWeightKg").put("type", "NUMBER").put("description", "Total weight in kg.");
         updateProps.putObject("materialPreference").put("type", "STRING");
         updateProps.putObject("finishingPreference").put("type", "STRING");
@@ -457,11 +450,13 @@ public class AiQuotationAgentService {
 
         ObjectNode calc = declarations.addObject();
         calc.put("name", TOOL_CALCULATE_COST);
-        calc.put("description", "Deterministically calculate fabrication cost, GST, and category-specific breakdown (Kg, Step Rate, or Sq.ft. + Kg) from the workshop pricing engine.");
+        calc.put("description",
+                "Deterministically calculate fabrication cost, GST, and category-specific breakdown (Kg, Step Rate, or Sq.ft. + Kg) from the workshop pricing engine.");
         ObjectNode calcParams = calc.putObject("parameters");
         calcParams.put("type", "OBJECT");
         ObjectNode calcProps = calcParams.putObject("properties");
-        calcProps.putObject("categoryKey").put("type", "STRING").put("description", "GRILL, STAIRCASE, COMPOUND_GATE, TRUSS_WORK, or GENERAL.");
+        calcProps.putObject("categoryKey").put("type", "STRING").put("description",
+                "GRILL, STAIRCASE, COMPOUND_GATE, TRUSS_WORK, or GENERAL.");
         calcProps.putObject("widthFt").put("type", "NUMBER");
         calcProps.putObject("heightFt").put("type", "NUMBER");
         calcProps.putObject("quantity").put("type", "INTEGER");
@@ -472,7 +467,8 @@ public class AiQuotationAgentService {
         calcProps.putObject("finishType").put("type", "STRING");
         calcProps.putObject("installationRequired").put("type", "BOOLEAN");
         calcProps.putObject("distanceKm").put("type", "NUMBER");
-        calcProps.putObject("calculationMode").put("type", "STRING").put("description", "MATERIAL_BASED, AREA_BASED, or BOTH.");
+        calcProps.putObject("calculationMode").put("type", "STRING").put("description",
+                "MATERIAL_BASED, AREA_BASED, or BOTH.");
 
         return declarations;
     }
@@ -483,8 +479,7 @@ public class AiQuotationAgentService {
             AiEnquiryEntity enquiry,
             Map<String, Object> specs,
             QuoteCalculationResponse[] quoteHolder,
-            Map<String, Object>[] stepHolder
-    ) {
+            Map<String, Object>[] stepHolder) {
         @SuppressWarnings("unchecked")
         Map<String, Object> args = argsNode != null && argsNode.isObject()
                 ? objectMapper.convertValue(argsNode, Map.class)
@@ -493,8 +488,7 @@ public class AiQuotationAgentService {
         return switch (fnName) {
             case TOOL_LOOKUP_CATALOG -> lookupCatalogAndRates(
                     stringArg(args, "query"),
-                    stringArg(args, "category")
-            );
+                    stringArg(args, "category"));
             case TOOL_UPDATE_SPECS -> applySpecUpdates(args, enquiry, specs);
             case TOOL_CALCULATE_COST -> executeCalculateTool(args, enquiry, specs, quoteHolder, stepHolder);
             default -> Map.of("error", "Unknown tool: " + fnName);
@@ -540,9 +534,12 @@ public class AiQuotationAgentService {
         }
 
         PricingOverviewResponse overview = pricingService.getOverview();
-        List<Map<String, Object>> rules = overview.rules().stream().limit(8).map(AiQuotationAgentService::ruleSummary).toList();
-        List<Map<String, Object>> finishing = overview.finishingRates().stream().limit(6).map(AiQuotationAgentService::finishSummary).toList();
-        List<Map<String, Object>> labour = overview.labourRates().stream().limit(6).map(AiQuotationAgentService::labourSummary).toList();
+        List<Map<String, Object>> rules = overview.rules().stream().limit(8).map(AiQuotationAgentService::ruleSummary)
+                .toList();
+        List<Map<String, Object>> finishing = overview.finishingRates().stream().limit(6)
+                .map(AiQuotationAgentService::finishSummary).toList();
+        List<Map<String, Object>> labour = overview.labourRates().stream().limit(6)
+                .map(AiQuotationAgentService::labourSummary).toList();
 
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("products", products);
@@ -554,16 +551,14 @@ public class AiQuotationAgentService {
                 "GRILL", "Kg",
                 "STAIRCASE", "Step Rate",
                 "COMPOUND_GATE", "Sq.ft. + Kg",
-                "TRUSS_WORK", "Sq.ft. Rate + Kg"
-        ));
+                "TRUSS_WORK", "Sq.ft. Rate + Kg"));
         return out;
     }
 
     private Map<String, Object> applySpecUpdates(
             Map<String, Object> args,
             AiEnquiryEntity enquiry,
-            Map<String, Object> specs
-    ) {
+            Map<String, Object> specs) {
         String categoryKey = stringArg(args, "categoryKey");
         String categoryName = stringArg(args, "productCategoryName");
         if (categoryKey != null) {
@@ -574,35 +569,46 @@ public class AiQuotationAgentService {
 
         BigDecimal widthFt = boundedDecimal(args.get("widthFt"), "0.5", "500");
         BigDecimal heightFt = boundedDecimal(args.get("heightFt"), "0.5", "500");
-        if (widthFt != null) specs.put("widthFt", widthFt);
-        if (heightFt != null) specs.put("heightFt", heightFt);
+        if (widthFt != null)
+            specs.put("widthFt", widthFt);
+        if (heightFt != null)
+            specs.put("heightFt", heightFt);
 
         Integer qty = boundedInt(args.get("quantity"), 1, 1000);
-        if (qty != null) specs.put("quantity", qty);
+        if (qty != null)
+            specs.put("quantity", qty);
 
         Integer steps = boundedInt(args.get("steps"), 1, 200);
-        if (steps != null) specs.put("steps", steps);
+        if (steps != null)
+            specs.put("steps", steps);
 
         BigDecimal stepRate = boundedDecimal(args.get("stepRate"), "100", "100000");
-        if (stepRate != null) specs.put("stepRate", stepRate);
+        if (stepRate != null)
+            specs.put("stepRate", stepRate);
 
         BigDecimal weightKg = boundedDecimal(args.get("estimatedWeightKg"), "0.5", "200000");
-        if (weightKg != null) specs.put("estimatedWeightKg", weightKg);
+        if (weightKg != null)
+            specs.put("estimatedWeightKg", weightKg);
 
         BigDecimal distanceKm = boundedDecimal(args.get("distanceKm"), "0", "2000");
-        if (distanceKm != null) specs.put("distanceKm", distanceKm);
+        if (distanceKm != null)
+            specs.put("distanceKm", distanceKm);
 
         String material = stringArg(args, "materialPreference");
-        if (material != null) enquiry.setMaterialPreference(truncate(material, 120));
+        if (material != null)
+            enquiry.setMaterialPreference(truncate(material, 120));
 
         String finish = stringArg(args, "finishingPreference");
-        if (finish != null) enquiry.setFinishingPreference(truncate(finish, 150));
+        if (finish != null)
+            enquiry.setFinishingPreference(truncate(finish, 150));
 
         Object install = args.get("installationRequired");
-        if (install instanceof Boolean b) enquiry.setInstallationRequired(b);
+        if (install instanceof Boolean b)
+            enquiry.setInstallationRequired(b);
 
         String location = stringArg(args, "deliveryLocationText");
-        if (location != null) enquiry.setDeliveryLocationText(truncate(location, 255));
+        if (location != null)
+            enquiry.setDeliveryLocationText(truncate(location, 255));
 
         syncMissingListAndStatus(enquiry, specs);
 
@@ -619,8 +625,7 @@ public class AiQuotationAgentService {
             AiEnquiryEntity enquiry,
             Map<String, Object> specs,
             QuoteCalculationResponse[] quoteHolder,
-            Map<String, Object>[] stepHolder
-    ) {
+            Map<String, Object>[] stepHolder) {
         if (!args.isEmpty()) {
             applySpecUpdates(args, enquiry, specs);
         }
@@ -633,13 +638,15 @@ public class AiQuotationAgentService {
         BigDecimal heightFt = decimalFromSpec(specs.get("heightFt"));
         BigDecimal weightKg = decimalFromSpec(specs.get("estimatedWeightKg"));
         Integer stepsVal = intFromSpec(specs.get("steps"));
-        BigDecimal qty = BigDecimal.valueOf(Math.max(1, intFromSpec(specs.get("quantity")) != null ? intFromSpec(specs.get("quantity")) : 1));
+        BigDecimal qty = BigDecimal.valueOf(
+                Math.max(1, intFromSpec(specs.get("quantity")) != null ? intFromSpec(specs.get("quantity")) : 1));
         BigDecimal distanceKm = decimalFromSpec(specs.get("distanceKm"));
         if (distanceKm == null) {
             distanceKm = DEFAULT_DISTANCE_KM;
         }
         String material = enquiry.getMaterialPreference() != null ? enquiry.getMaterialPreference() : "Mild Steel (MS)";
-        boolean isSs = material.toLowerCase(Locale.ROOT).contains("ss") || material.toLowerCase(Locale.ROOT).contains("stainless");
+        boolean isSs = material.toLowerCase(Locale.ROOT).contains("ss")
+                || material.toLowerCase(Locale.ROOT).contains("stainless");
         String finish = stringArg(args, "finishType") != null
                 ? stringArg(args, "finishType")
                 : (enquiry.getFinishingPreference() != null ? enquiry.getFinishingPreference() : "Red Oxide Primer");
@@ -656,7 +663,8 @@ public class AiQuotationAgentService {
             if (stepRate == null) {
                 stepRate = isSs ? DEFAULT_STEP_RATE_SS : DEFAULT_STEP_RATE_MS;
             }
-            Map<String, Object> stepQuote = calculateStepQuote(effectiveSteps, stepRate, qty, finish, install, distanceKm, isSs);
+            Map<String, Object> stepQuote = calculateStepQuote(effectiveSteps, stepRate, qty, finish, install,
+                    distanceKm, isSs);
             specs.put("stepQuote", stepQuote);
             stepHolder[0] = stepQuote;
             out.put("stepQuote", stepQuote);
@@ -667,7 +675,8 @@ public class AiQuotationAgentService {
         BigDecimal calcWidth = widthFt;
         BigDecimal calcHeight = heightFt;
         if ((calcWidth == null || calcHeight == null) && weightKg != null && weightKg.compareTo(BigDecimal.ZERO) > 0) {
-            // Estimate surface area internally solely for finishing/installation basis without mutating extracted specs.
+            // Estimate surface area internally solely for finishing/installation basis
+            // without mutating extracted specs.
             BigDecimal factor = isSs ? new BigDecimal("3.20") : new BigDecimal("3.80");
             BigDecimal estArea = weightKg.divide(factor.multiply(qty), 2, RoundingMode.HALF_UP).max(BigDecimal.ONE);
             BigDecimal side = BigDecimal.valueOf(Math.sqrt(estArea.doubleValue())).setScale(2, RoundingMode.HALF_UP);
@@ -682,7 +691,8 @@ public class AiQuotationAgentService {
                 mode = "MATERIAL_BASED";
             } else if ("COMPOUND_GATE".equals(categoryKey) || "TRUSS_WORK".equals(categoryKey)) {
                 mode = "BOTH";
-            } else if (requestedMode != null && Set.of("AREA_BASED", "MATERIAL_BASED", "BOTH").contains(requestedMode.toUpperCase(Locale.ROOT))) {
+            } else if (requestedMode != null && Set.of("AREA_BASED", "MATERIAL_BASED", "BOTH")
+                    .contains(requestedMode.toUpperCase(Locale.ROOT))) {
                 mode = requestedMode.toUpperCase(Locale.ROOT);
             } else {
                 mode = "BOTH";
@@ -700,8 +710,7 @@ public class AiQuotationAgentService {
                     distanceKm,
                     matchedProductId,
                     mode,
-                    weightKg
-            ));
+                    weightKg));
             quoteHolder[0] = quote;
             out.put("calculated", true);
             out.put("quote", quote);
@@ -722,8 +731,7 @@ public class AiQuotationAgentService {
             String finishType,
             boolean installationRequired,
             BigDecimal distanceKm,
-            boolean isSs
-    ) {
+            boolean isSs) {
         BigDecimal totalSteps = BigDecimal.valueOf(stepsPerUnit).multiply(qty).setScale(0, RoundingMode.HALF_UP);
         BigDecimal baseStepCost = totalSteps.multiply(stepRate).setScale(2, RoundingMode.HALF_UP);
         BigDecimal wastageCost = baseStepCost.multiply(DEFAULT_WASTAGE_PERCENT)
@@ -732,13 +740,15 @@ public class AiQuotationAgentService {
         BigDecimal approxAreaSqft = totalSteps.multiply(new BigDecimal("3.5")).setScale(2, RoundingMode.HALF_UP);
         BigDecimal finishRate = finishType.toLowerCase(Locale.ROOT).contains("powder")
                 ? new BigDecimal("45.00")
-                : (finishType.toLowerCase(Locale.ROOT).contains("mirror") ? new BigDecimal("60.00") : new BigDecimal("22.00"));
+                : (finishType.toLowerCase(Locale.ROOT).contains("mirror") ? new BigDecimal("60.00")
+                        : new BigDecimal("22.00"));
         BigDecimal finishingCost = approxAreaSqft.multiply(finishRate).setScale(2, RoundingMode.HALF_UP);
         BigDecimal installationCost = installationRequired
                 ? approxAreaSqft.multiply(new BigDecimal("55.00")).setScale(2, RoundingMode.HALF_UP)
                 : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
         BigDecimal transportCost = distanceKm.compareTo(BigDecimal.ZERO) > 0
-                ? new BigDecimal("600.00").add(distanceKm.multiply(new BigDecimal("28.00"))).setScale(2, RoundingMode.HALF_UP)
+                ? new BigDecimal("600.00").add(distanceKm.multiply(new BigDecimal("28.00"))).setScale(2,
+                        RoundingMode.HALF_UP)
                 : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
 
         BigDecimal subtotal = baseStepCost.add(wastageCost).add(finishingCost).add(installationCost).add(transportCost)
@@ -813,7 +823,8 @@ public class AiQuotationAgentService {
             if (tonMatcher.find()) {
                 BigDecimal tons = boundedDecimal(tonMatcher.group(1), "0.01", "200");
                 if (tons != null) {
-                    specs.put("estimatedWeightKg", tons.multiply(new BigDecimal("1000")).setScale(2, RoundingMode.HALF_UP));
+                    specs.put("estimatedWeightKg",
+                            tons.multiply(new BigDecimal("1000")).setScale(2, RoundingMode.HALF_UP));
                 }
             }
         }
@@ -828,16 +839,22 @@ public class AiQuotationAgentService {
 
         inferCategoryFromText(lower, enquiry, specs);
 
-        if (lower.contains("ss 304") || lower.contains("ss304") || lower.contains("stainless") || Pattern.compile("\\bss\\b").matcher(lower).find()) {
+        if (lower.contains("ss 304") || lower.contains("ss304") || lower.contains("stainless")
+                || Pattern.compile("\\bss\\b").matcher(lower).find()) {
             enquiry.setMaterialPreference("SS 304 Stainless Steel");
-        } else if (lower.contains("mild steel") || lower.contains("iron") || Pattern.compile("\\bms\\b").matcher(lower).find()) {
+        } else if (lower.contains("mild steel") || lower.contains("iron")
+                || Pattern.compile("\\bms\\b").matcher(lower).find()) {
             enquiry.setMaterialPreference("Mild Steel (MS)");
         }
 
-        if (lower.contains("powder")) enquiry.setFinishingPreference("Powder Coating");
-        else if (lower.contains("mirror") || lower.contains("polish")) enquiry.setFinishingPreference("Mirror Polish");
-        else if (lower.contains("pu") || lower.contains("epoxy")) enquiry.setFinishingPreference("Epoxy / PU Paint");
-        else if (lower.contains("primer") || lower.contains("red oxide")) enquiry.setFinishingPreference("Red Oxide Primer");
+        if (lower.contains("powder"))
+            enquiry.setFinishingPreference("Powder Coating");
+        else if (lower.contains("mirror") || lower.contains("polish"))
+            enquiry.setFinishingPreference("Mirror Polish");
+        else if (lower.contains("pu") || lower.contains("epoxy"))
+            enquiry.setFinishingPreference("Epoxy / PU Paint");
+        else if (lower.contains("primer") || lower.contains("red oxide"))
+            enquiry.setFinishingPreference("Red Oxide Primer");
 
         if (lower.contains("supply only") || lower.contains("no install") || lower.contains("without install")) {
             enquiry.setInstallationRequired(false);
@@ -845,14 +862,22 @@ public class AiQuotationAgentService {
             enquiry.setInstallationRequired(true);
         }
 
-        if (lower.contains("erode")) enquiry.setDeliveryLocationText("Erode, Tamil Nadu");
-        else if (lower.contains("perundurai")) enquiry.setDeliveryLocationText("Perundurai, Tamil Nadu");
-        else if (lower.contains("coimbatore")) enquiry.setDeliveryLocationText("Coimbatore, Tamil Nadu");
-        else if (lower.contains("salem")) enquiry.setDeliveryLocationText("Salem, Tamil Nadu");
-        else if (lower.contains("tiruppur")) enquiry.setDeliveryLocationText("Tiruppur, Tamil Nadu");
-        else if (lower.contains("bhavani")) enquiry.setDeliveryLocationText("Bhavani, Tamil Nadu");
-        else if (lower.contains("gobichettipalayam") || lower.contains("gobi")) enquiry.setDeliveryLocationText("Gobichettipalayam, Tamil Nadu");
-        else if (lower.contains("namakkal")) enquiry.setDeliveryLocationText("Namakkal, Tamil Nadu");
+        if (lower.contains("erode"))
+            enquiry.setDeliveryLocationText("Erode, Tamil Nadu");
+        else if (lower.contains("perundurai"))
+            enquiry.setDeliveryLocationText("Perundurai, Tamil Nadu");
+        else if (lower.contains("coimbatore"))
+            enquiry.setDeliveryLocationText("Coimbatore, Tamil Nadu");
+        else if (lower.contains("salem"))
+            enquiry.setDeliveryLocationText("Salem, Tamil Nadu");
+        else if (lower.contains("tiruppur"))
+            enquiry.setDeliveryLocationText("Tiruppur, Tamil Nadu");
+        else if (lower.contains("bhavani"))
+            enquiry.setDeliveryLocationText("Bhavani, Tamil Nadu");
+        else if (lower.contains("gobichettipalayam") || lower.contains("gobi"))
+            enquiry.setDeliveryLocationText("Gobichettipalayam, Tamil Nadu");
+        else if (lower.contains("namakkal"))
+            enquiry.setDeliveryLocationText("Namakkal, Tamil Nadu");
 
         syncMissingListAndStatus(enquiry, specs);
     }
@@ -927,15 +952,20 @@ public class AiQuotationAgentService {
                 missing.add("Number of Steps");
             }
         } else if ("GRILL".equals(catKey)) {
-            if (!specs.containsKey("estimatedWeightKg") && (!specs.containsKey("widthFt") || !specs.containsKey("heightFt"))) {
+            if (!specs.containsKey("estimatedWeightKg")
+                    && (!specs.containsKey("widthFt") || !specs.containsKey("heightFt"))) {
                 missing.add("Weight (Kg) or Dimensions (W x H ft)");
             }
-        } else if ((!specs.containsKey("widthFt") || !specs.containsKey("heightFt")) && !specs.containsKey("estimatedWeightKg")) {
+        } else if ((!specs.containsKey("widthFt") || !specs.containsKey("heightFt"))
+                && !specs.containsKey("estimatedWeightKg")) {
             missing.add("Dimensions (Width x Height in ft)");
         }
-        if (enquiry.getMaterialPreference() == null) missing.add("Material (MS or SS 304)");
-        if (enquiry.getFinishingPreference() == null) missing.add("Finish (Powder Coating / Primer)");
-        if (enquiry.getDeliveryLocationText() == null) missing.add("Delivery Location");
+        if (enquiry.getMaterialPreference() == null)
+            missing.add("Material (MS or SS 304)");
+        if (enquiry.getFinishingPreference() == null)
+            missing.add("Finish (Powder Coating / Primer)");
+        if (enquiry.getDeliveryLocationText() == null)
+            missing.add("Delivery Location");
         return missing;
     }
 
@@ -951,8 +981,7 @@ public class AiQuotationAgentService {
             List<String> missing,
             QuoteCalculationResponse quote,
             Map<String, Object> stepQuote,
-            boolean fromGeminiFallbackText
-    ) {
+            boolean fromGeminiFallbackText) {
         StringBuilder sb = new StringBuilder();
         sb.append("Captured specs for ").append(enquiry.getEnquiryNumber()).append(":\n");
         if (enquiry.getProductCategoryName() != null) {
@@ -984,8 +1013,8 @@ public class AiQuotationAgentService {
                             stepQuote.get("finishingCost"),
                             stepQuote.get("wastageCost"),
                             stepQuote.get("transportCost"),
-                            stepQuote.get("installationCost")
-                    )).append("\n");
+                            stepQuote.get("installationCost")))
+                    .append("\n");
             sb.append("• GST (18%): ₹").append(stepQuote.get("gstAmount")).append("\n");
             sb.append("• Total Step-Rate Estimate: ₹").append(stepQuote.get("totalAmount")).append("\n");
         } else if (quote != null) {
@@ -997,9 +1026,11 @@ public class AiQuotationAgentService {
                         .append(quote.ratePerKg()).append("/kg = ₹").append(quote.weightBasedCost()).append("\n");
             } else {
                 sb.append("• Sq.ft. Mode Total: ₹").append(quote.dualComparisonTotalArea())
-                        .append(" (").append(quote.totalAreaSqft()).append(" sq.ft. @ ₹").append(quote.areaRatePerSqft()).append(")\n");
+                        .append(" (").append(quote.totalAreaSqft()).append(" sq.ft. @ ₹")
+                        .append(quote.areaRatePerSqft()).append(")\n");
                 sb.append("• Kg Weight Mode Total: ₹").append(quote.dualComparisonTotalWeight())
-                        .append(" (").append(quote.estimatedWeightKg()).append(" kg @ ₹").append(quote.ratePerKg()).append("/kg)\n");
+                        .append(" (").append(quote.estimatedWeightKg()).append(" kg @ ₹").append(quote.ratePerKg())
+                        .append("/kg)\n");
             }
             sb.append("• Finishing: ₹").append(quote.finishingCost())
                     .append(" | Installation: ₹").append(quote.installationCost())
@@ -1039,12 +1070,18 @@ public class AiQuotationAgentService {
         String name = enquiry.getProductCategoryName() != null
                 ? enquiry.getProductCategoryName().toLowerCase(Locale.ROOT)
                 : "";
-        if (name.contains("grill")) return "GRILL";
-        if (name.contains("stair") && !name.contains("railing")) return "STAIRCASE";
-        if (name.contains("compound") || name.contains("gate")) return "COMPOUND_GATE";
-        if (name.contains("truss") || name.contains("shed")) return "TRUSS_WORK";
-        if (name.contains("window")) return "WINDOW";
-        if (name.contains("railing")) return "RAILING";
+        if (name.contains("grill"))
+            return "GRILL";
+        if (name.contains("stair") && !name.contains("railing"))
+            return "STAIRCASE";
+        if (name.contains("compound") || name.contains("gate"))
+            return "COMPOUND_GATE";
+        if (name.contains("truss") || name.contains("shed"))
+            return "TRUSS_WORK";
+        if (name.contains("window"))
+            return "WINDOW";
+        if (name.contains("railing"))
+            return "RAILING";
         return "GENERAL";
     }
 
@@ -1059,14 +1096,21 @@ public class AiQuotationAgentService {
     }
 
     private static String normalizeSearchKeyword(String raw) {
-        if (raw == null || raw.isBlank()) return null;
+        if (raw == null || raw.isBlank())
+            return null;
         String lower = raw.toLowerCase(Locale.ROOT);
-        if (lower.contains("grill")) return "grill";
-        if (lower.contains("stair")) return "stair";
-        if (lower.contains("truss") || lower.contains("shed")) return "truss";
-        if (lower.contains("gate")) return "gate";
-        if (lower.contains("window")) return "window";
-        if (lower.contains("railing")) return "railing";
+        if (lower.contains("grill"))
+            return "grill";
+        if (lower.contains("stair"))
+            return "stair";
+        if (lower.contains("truss") || lower.contains("shed"))
+            return "truss";
+        if (lower.contains("gate"))
+            return "gate";
+        if (lower.contains("window"))
+            return "window";
+        if (lower.contains("railing"))
+            return "railing";
         return raw.length() > 24 ? null : raw;
     }
 
@@ -1101,22 +1145,27 @@ public class AiQuotationAgentService {
         BigDecimal total = BigDecimal.ZERO;
         for (Object v : values) {
             BigDecimal d = decimalFromSpec(v);
-            if (d != null) total = total.add(d);
+            if (d != null)
+                total = total.add(d);
         }
         return total.setScale(2, RoundingMode.HALF_UP);
     }
 
     private static String stringArg(Map<String, Object> args, String key) {
         Object val = args.get(key);
-        if (val == null) return null;
+        if (val == null)
+            return null;
         String s = val.toString().trim();
         return s.isEmpty() ? null : s;
     }
 
     private static BigDecimal decimalFromSpec(Object val) {
-        if (val == null) return null;
-        if (val instanceof BigDecimal bd) return bd;
-        if (val instanceof Number n) return BigDecimal.valueOf(n.doubleValue());
+        if (val == null)
+            return null;
+        if (val instanceof BigDecimal bd)
+            return bd;
+        if (val instanceof Number n)
+            return BigDecimal.valueOf(n.doubleValue());
         try {
             return new BigDecimal(val.toString().trim());
         } catch (NumberFormatException ignored) {
@@ -1131,16 +1180,19 @@ public class AiQuotationAgentService {
 
     private static BigDecimal boundedDecimal(Object val, String min, String max) {
         BigDecimal d = decimalFromSpec(val);
-        if (d == null) return null;
+        if (d == null)
+            return null;
         BigDecimal minBd = new BigDecimal(min);
         BigDecimal maxBd = new BigDecimal(max);
-        if (d.compareTo(minBd) < 0 || d.compareTo(maxBd) > 0) return null;
+        if (d.compareTo(minBd) < 0 || d.compareTo(maxBd) > 0)
+            return null;
         return d.setScale(2, RoundingMode.HALF_UP).stripTrailingZeros();
     }
 
     private static Integer boundedInt(Object val, int min, int max) {
         Integer i = intFromSpec(val);
-        if (i == null || i < min || i > max) return null;
+        if (i == null || i < min || i > max)
+            return null;
         return i;
     }
 

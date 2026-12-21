@@ -56,7 +56,7 @@ export function CustomerPortalAuthPage() {
       applyAuthSession(auth);
       navigate("/customer/dashboard");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid credentials or backend offline");
+      setError(err instanceof Error ? err.message : "Invalid credentials. Please try again.");
     } finally {
       setSubmitting(false);
     }

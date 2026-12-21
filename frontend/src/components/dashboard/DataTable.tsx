@@ -25,7 +25,7 @@ export function DataTable<T>({
   rowKey,
   isLoading = false,
   emptyTitle = "No records found",
-  emptyDescription = "Records connected to the database will appear here once created.",
+  emptyDescription = "New records will appear here once added.",
 }: DataTableProps<T>) {
   if (isLoading) {
     return (

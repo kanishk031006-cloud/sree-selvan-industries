@@ -4,7 +4,6 @@ import {
   ArrowRight,
   Bot,
   CheckCircle2,
-  Database,
   Factory,
   FileText,
   Layers,
@@ -21,8 +20,6 @@ import steelFramesTrussesBg from "@/assets/categories/steel-frames-trusses.jpg";
 import steelGatesBg from "@/assets/categories/steel-gates.jpg";
 import steelWindowsBg from "@/assets/categories/steel-windows.jpg";
 import { CategoryPricingBasisGrid } from "@/components/common/CategoryPricingBasis";
-import { SampleDataBanner } from "@/components/common/SampleDataBanner";
-import { StatusBadge } from "@/components/common/StatusBadge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,7 +29,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { useSystemHealth, useSystemPublicInfo } from "@/hooks/useSystemInfo";
+import { useSystemPublicInfo } from "@/hooks/useSystemInfo";
 
 const SAMPLE_CATEGORIES = [
   {
@@ -87,8 +84,8 @@ const WORKFLOW_STEPS = [
   },
   {
     icon: FileText,
-    title: "2. Deterministic Pricing",
-    desc: "Backend engine computes approved area or BOM material costs, labour, transport, and GST.",
+    title: "2. Transparent Pricing",
+    desc: "Instant estimates using approved area, step, or weight rates, labour, transport, and GST.",
   },
   {
     icon: ShieldCheck,
@@ -103,7 +100,6 @@ const WORKFLOW_STEPS = [
 ];
 
 export function HomePage() {
-  const healthQuery = useSystemHealth();
   const publicInfoQuery = useSystemPublicInfo();
 
   const companyName =
@@ -114,8 +110,6 @@ export function HomePage() {
   const address =
     publicInfoQuery.data?.address ??
     "324, Nasiyanur Road, Narayanavalasu, Erode, Tamil Nadu 638011, India.";
-  const isPreviewMode =
-    healthQuery.data?.activeProfiles?.includes("preview") ?? false;
 
   return (
     <div className="space-y-16 pb-16">
@@ -142,13 +136,7 @@ export function HomePage() {
                 <Badge variant="dark" className="border-orange-500/40 text-orange-300">
                   {tagline}
                 </Badge>
-                {healthQuery.data ? (
-                  <StatusBadge status={healthQuery.data.databaseStatus} />
-                ) : healthQuery.isLoading ? (
-                  <Badge variant="neutral">Connecting to Backend...</Badge>
-                ) : (
-                  <Badge variant="warning">Backend Offline (Start API)</Badge>
-                )}
+                <Badge variant="success">Custom Fabrication &amp; GST Billing</Badge>
               </div>
 
               <h1 className="font-display text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
@@ -189,42 +177,34 @@ export function HomePage() {
                 <CardHeader className="border-b border-slate-700/80 pb-4">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-white">
-                      Phase 1 Live System Check
+                      Workshop Highlights
                     </CardTitle>
-                    <Database className="h-5 w-5 text-[#F97316]" />
+                    <ShieldCheck className="h-5 w-5 text-[#F97316]" />
                   </div>
                   <CardDescription className="text-slate-300">
-                    {isPreviewMode
-                      ? "Real-time telemetry from Spring Boot (Preview H2 DB)"
-                      : "Real-time telemetry from Spring Boot & PostgreSQL"}
+                    Quality steel fabrication &amp; installation in Erode
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4 pt-5 text-sm">
                   <div className="flex items-center justify-between border-b border-slate-700/60 pb-2.5">
-                    <span className="text-slate-300">Platform Status</span>
+                    <span className="text-slate-300">Custom Steel Works</span>
                     <span className="font-semibold text-white">
-                      {healthQuery.data?.status ?? "Awaiting Backend"}
+                      Gates, Grills &amp; Sheds
                     </span>
                   </div>
                   <div className="flex items-center justify-between border-b border-slate-700/60 pb-2.5">
-                    <span className="text-slate-300">
-                      {isPreviewMode ? "Database (Preview Mode)" : "PostgreSQL Database"}
-                    </span>
-                    <span className="font-mono font-semibold text-orange-300">
-                      {healthQuery.data?.databaseStatus ?? "OFFLINE"}
+                    <span className="text-slate-300">Billing Options</span>
+                    <span className="font-semibold text-orange-300">
+                      Kg • Step • Sq.ft.
                     </span>
                   </div>
                   <div className="flex items-center justify-between border-b border-slate-700/60 pb-2.5">
-                    <span className="text-slate-300">Configured RBAC Roles</span>
-                    <span className="font-mono font-bold tabular-nums">
-                      {healthQuery.data?.configuredRolesCount ?? "—"}
-                    </span>
+                    <span className="text-slate-300">Order Tracking</span>
+                    <span className="font-bold">8 Workshop Stages</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-300">System Settings Loaded</span>
-                    <span className="font-mono font-bold tabular-nums">
-                      {healthQuery.data?.configuredSettingsCount ?? "—"}
-                    </span>
+                    <span className="text-slate-300">Tax &amp; Compliance</span>
+                    <span className="font-bold">GST Invoicing</span>
                   </div>
                 </CardContent>
               </Card>
@@ -233,10 +213,8 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Sample Notice + Product Categories */}
+      {/* Product Categories */}
       <section className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6 lg:px-8">
-        <SampleDataBanner />
-
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-[#F97316]">
@@ -384,7 +362,7 @@ export function HomePage() {
           <Card>
             <CardHeader>
               <Users className="h-6 w-6 text-[#F97316]" />
-              <CardTitle className="mt-2">Customer Portal (B2C &amp; B2B)</CardTitle>
+              <CardTitle className="mt-2">Customer Portal</CardTitle>
               <CardDescription>
                 Manage projects, review approved quotations, track workshop
                 media, and pay invoices.
@@ -402,13 +380,13 @@ export function HomePage() {
           <div className="flex items-center gap-2.5 text-[#1E293B]">
             <CheckCircle2 className="h-5 w-5 text-[#16A34A]" />
             <span>
-              <strong>Shared REST &amp; WebSocket API:</strong> Designed for
-              both this React Web App and the future Flutter Android App.
+              <strong>End-to-End Fabrication Tracking:</strong> From custom
+              enquiry and quotation approval to workshop updates and delivery.
             </span>
           </div>
           <div className="flex items-center gap-2 text-xs font-medium text-[#475569]">
             <Truck className="h-4 w-4 text-[#F97316]" />
-            <span>Phase 1 Foundation Active</span>
+            <span>Serving Erode &amp; Surrounding Regions</span>
           </div>
         </div>
       </section>

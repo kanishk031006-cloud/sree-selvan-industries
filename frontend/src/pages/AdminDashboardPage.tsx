@@ -10,13 +10,13 @@ import {
 } from "recharts";
 import {
   AlertTriangle,
-  Database,
   IndianRupee,
   Layers,
   Package,
   RefreshCw,
   Settings2,
   Shield,
+  ShieldCheck,
   ShoppingCart,
   Truck,
 } from "lucide-react";
@@ -46,7 +46,6 @@ import {
 } from "@/components/ui/dialog";
 import { useSystemHealth, useSystemPublicInfo } from "@/hooks/useSystemInfo";
 import type { ModuleRoadmapItem } from "@/types/api";
-import { formatUtcDateTime } from "@/utils/cn";
 
 export function AdminDashboardPage() {
   const { user } = useAuth();
@@ -62,8 +61,6 @@ export function AdminDashboardPage() {
 
   const isLoading = healthQuery.isLoading || publicInfoQuery.isLoading;
   const hasError = healthQuery.isError || publicInfoQuery.isError;
-  const isPreviewMode =
-    healthQuery.data?.activeProfiles?.includes("preview") ?? false;
 
   const roadmap = publicInfoQuery.data?.moduleRoadmap ?? [];
   const chartData = roadmap.map((item) => ({
@@ -98,7 +95,7 @@ export function AdminDashboardPage() {
     <div className="space-y-6">
       <PageHeader
         title="Sree Selvan Industries Dashboard"
-        description="Phase 1 Foundation Verification — Live Spring Boot & PostgreSQL connectivity with zero hardcoded operational figures."
+        description="Live business overview covering catalog, quotations, orders, production, billing, and deliveries."
         breadcrumbs={[
           { label: "Home", to: "/" },
           { label: "Sree Selvan Industries Dashboard" },
@@ -114,19 +111,18 @@ export function AdminDashboardPage() {
               }}
             >
               <RefreshCw className="h-4 w-4" />
-              Refresh Live Check
+              Refresh
             </Button>
 
             <Dialog open={inspectOpen} onOpenChange={setInspectOpen}>
               <DialogTrigger asChild>
-                <Button size="sm">Architecture Details</Button>
+                <Button size="sm">Company Details</Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>Phase 1 Foundation Architecture</DialogTitle>
+                  <DialogTitle>Company Profile</DialogTitle>
                   <DialogDescription>
-                    Verified configuration fetched from{" "}
-                    <code className="font-mono text-xs">/api/v1/system</code>.
+                    Registered workshop and business details.
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-2 rounded-lg bg-slate-50 p-4 text-xs text-[#1E293B]">
@@ -140,12 +136,8 @@ export function AdminDashboardPage() {
                       "324, Nasiyanur Road, Narayanavalasu, Erode, Tamil Nadu 638011, India."}
                   </p>
                   <p>
-                    <strong>Server Time (UTC):</strong>{" "}
-                    {formatUtcDateTime(healthQuery.data?.serverTimeUtc)}
-                  </p>
-                  <p>
-                    <strong>Active Profiles:</strong>{" "}
-                    {healthQuery.data?.activeProfiles?.join(", ") ?? "Unavailable"}
+                    <strong>Currency:</strong>{" "}
+                    {publicInfoQuery.data?.currency ?? "INR"}
                   </p>
                 </div>
                 <DialogFooter>
@@ -171,11 +163,10 @@ export function AdminDashboardPage() {
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#DC2626]" />
               <div>
                 <h3 className="font-display text-sm font-bold text-red-950">
-                  Backend API Currently Unreachable
+                  Service Currently Unavailable
                 </h3>
                 <p className="text-xs text-red-900">
-                  Start the Spring Boot backend on port 8080 and PostgreSQL 18
-                  to view live Flyway-backed database metrics.
+                  Unable to load dashboard metrics right now. Please try again shortly.
                 </p>
               </div>
             </div>
@@ -187,7 +178,7 @@ export function AdminDashboardPage() {
                 void publicInfoQuery.refetch();
               }}
             >
-              Retry Connection
+              Retry
             </Button>
           </CardContent>
         </Card>
@@ -195,46 +186,31 @@ export function AdminDashboardPage() {
 
       {!isLoading && !hasError && healthQuery.data && publicInfoQuery.data && (
         <>
-          {isPreviewMode && (
-            <Card className="border-amber-200 bg-amber-50/80">
-              <CardContent className="p-4 text-xs text-amber-950">
-                <strong>Local Preview Mode Active (In-Memory H2 Database):</strong>{" "}
-                Backend APIs and UI are live. Configure <code className="font-mono">.env</code>{" "}
-                with your PostgreSQL 18 credentials to run Flyway <code className="font-mono">V1</code>–<code className="font-mono">V10</code>{" "}
-                against PostgreSQL.
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Live Database-Backed Phase 1 KPIs */}
+          {/* Live Business KPIs */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
-              title="Backend Status"
+              title="System Status"
               value={healthQuery.data.status}
-              subtitle={`Profile: ${healthQuery.data.activeProfiles.join(", ")}`}
+              subtitle="All business modules active"
               icon={Layers}
               tone="orange"
             />
             <StatCard
-              title={isPreviewMode ? "Preview DB Health" : "PostgreSQL Health"}
+              title="Service Health"
               value={healthQuery.data.databaseStatus}
-              subtitle={
-                isPreviewMode
-                  ? "H2 PostgreSQL compatibility mode"
-                  : "Live SELECT 1 connectivity probe"
-              }
-              icon={Database}
+              subtitle="Live availability status"
+              icon={ShieldCheck}
               tone="success"
             />
             <StatCard
-              title="RBAC Roles Seeded"
+              title="User Roles"
               value={healthQuery.data.configuredRolesCount}
-              subtitle="Verified in PostgreSQL roles table"
+              subtitle="Active team & portal roles"
               icon={Shield}
               tone="default"
             />
             <StatCard
-              title="System Settings"
+              title="Business Settings"
               value={healthQuery.data.configuredSettingsCount}
               subtitle="Editable company & GST defaults"
               icon={Settings2}
@@ -298,8 +274,8 @@ export function AdminDashboardPage() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <ChartCard
-                title="Implementation Phase Readiness"
-                description="Live module schedule returned by /api/v1/system/public-info"
+                title="Module Readiness"
+                description="Current rollout status across business modules"
               >
                 <div className="h-64 w-full min-w-[260px]">
                   <ResponsiveContainer width="100%" height={256} minWidth={260}>
@@ -326,7 +302,7 @@ export function AdminDashboardPage() {
             <div className="lg:col-span-7 space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>Database-Seeded RBAC Roles</CardTitle>
+                  <CardTitle>Available User Roles</CardTitle>
                 </CardHeader>
                 <CardContent className="flex flex-wrap gap-2">
                   {publicInfoQuery.data.availableRoles.map((role) => (

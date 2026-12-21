@@ -147,9 +147,9 @@ export function ProductsAdminPage() {
                   }
                   className="h-9 w-full rounded-md border border-[#E2E8F0] bg-white px-3 text-sm"
                 >
-                  <option value="AREA_BASED">AREA_BASED</option>
-                  <option value="MATERIAL_BASED">MATERIAL_BASED</option>
-                  <option value="HYBRID">HYBRID</option>
+                  <option value="AREA_BASED">Area (Sq.ft.)</option>
+                  <option value="MATERIAL_BASED">Weight (Kg)</option>
+                  <option value="HYBRID">Combined (Sq.ft. + Kg)</option>
                 </select>
               </div>
               <div className="space-y-1.5">

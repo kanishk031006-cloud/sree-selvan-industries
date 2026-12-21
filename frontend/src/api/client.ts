@@ -124,7 +124,7 @@ apiClient.interceptors.response.use(
     const message =
       error?.response?.data?.message ||
       error?.message ||
-      "Unable to reach Sree Selvan Industries backend service.";
+      "Unable to connect right now. Please try again in a moment.";
     return Promise.reject(new Error(message));
   }
 );
