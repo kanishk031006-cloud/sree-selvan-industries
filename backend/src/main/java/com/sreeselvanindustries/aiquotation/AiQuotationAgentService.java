@@ -41,11 +41,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
-/**
- * Tool-using AI quotation agent that pairs Gemini function-calling with live catalog lookup
- * and deterministic backend cost calculation. Falls back cleanly to a deterministic agent
- * when no LLM API key is configured or the upstream provider is unreachable.
- */
 @Service
 public class AiQuotationAgentService {
 
