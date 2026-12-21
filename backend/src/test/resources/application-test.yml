@@ -1,0 +1,37 @@
+spring:
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.mongo.MongoAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.mongo.MongoDataAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.mongo.MongoRepositoriesAutoConfiguration
+
+  datasource:
+    url: jdbc:h2:mem:ssi_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+  flyway:
+    enabled: false
+
+management:
+  health:
+    mongo:
+      enabled: false
+
+logging:
+  level:
+    com.sreeselvanindustries: INFO
+
+app:
+  ai:
+    provider: gemini
+    api-key: ""
+    model: gemini-3.5-flash-lite
+  startup:
+    open-mongodb-app: false
+    open-browser-viewer: false

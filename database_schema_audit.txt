@@ -1,0 +1,830 @@
+        table_name        | ordinal_position |         column_name         |          data_type          | is_nullable |                  column_default                  |         key_type         
+--------------------------+------------------+-----------------------------+-----------------------------+-------------+--------------------------------------------------+--------------------------
+ ai_enquiries             |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ ai_enquiries             |                2 | enquiry_number              | character varying           | NO          |                                                  | 
+ ai_enquiries             |                3 | customer_id                 | uuid                        | NO          |                                                  | FOREIGN KEY
+ ai_enquiries             |                4 | project_id                  | uuid                        | YES         |                                                  | FOREIGN KEY
+ ai_enquiries             |                5 | delivery_address_id         | uuid                        | YES         |                                                  | FOREIGN KEY
+ ai_enquiries             |                6 | source_channel              | character varying           | NO          | 'WEB_AI_CHAT'::character varying                 | 
+ ai_enquiries             |                7 | status                      | character varying           | NO          | 'COLLECTING_REQUIREMENTS'::character varying     | 
+ ai_enquiries             |                8 | product_category_name       | character varying           | YES         |                                                  | 
+ ai_enquiries             |                9 | material_preference         | character varying           | YES         |                                                  | 
+ ai_enquiries             |               10 | design_preference           | character varying           | YES         |                                                  | 
+ ai_enquiries             |               11 | finishing_preference        | character varying           | YES         |                                                  | 
+ ai_enquiries             |               12 | installation_required       | boolean                     | YES         |                                                  | 
+ ai_enquiries             |               13 | delivery_location_text      | text                        | YES         |                                                  | 
+ ai_enquiries             |               14 | extracted_specs             | jsonb                       | YES         |                                                  | 
+ ai_enquiries             |               15 | is_spec_validated           | boolean                     | NO          | false                                            | 
+ ai_enquiries             |               16 | assigned_to                 | uuid                        | YES         |                                                  | FOREIGN KEY
+ ai_enquiries             |               17 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ ai_enquiries             |               18 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ ai_enquiry_messages      |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ ai_enquiry_messages      |                2 | enquiry_id                  | uuid                        | NO          |                                                  | FOREIGN KEY
+ ai_enquiry_messages      |                3 | sender_role                 | character varying           | NO          |                                                  | 
+ ai_enquiry_messages      |                4 | message_text                | text                        | NO          |                                                  | 
+ ai_enquiry_messages      |                5 | structured_data             | jsonb                       | YES         |                                                  | 
+ ai_enquiry_messages      |                6 | model_name                  | character varying           | YES         |                                                  | 
+ ai_enquiry_messages      |                7 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ ai_enquiry_messages      |                8 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ audit_logs               |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ audit_logs               |                2 | actor_user_id               | uuid                        | YES         |                                                  | FOREIGN KEY
+ audit_logs               |                3 | actor_role                  | character varying           | YES         |                                                  | 
+ audit_logs               |                4 | action                      | character varying           | NO          |                                                  | 
+ audit_logs               |                5 | entity_type                 | character varying           | NO          |                                                  | 
+ audit_logs               |                6 | entity_id                   | uuid                        | YES         |                                                  | 
+ audit_logs               |                7 | ip_address                  | character varying           | YES         |                                                  | 
+ audit_logs               |                8 | before_state                | jsonb                       | YES         |                                                  | 
+ audit_logs               |                9 | after_state                 | jsonb                       | YES         |                                                  | 
+ audit_logs               |               10 | summary                     | text                        | YES         |                                                  | 
+ audit_logs               |               11 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ audit_logs               |               12 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ cash_receipts            |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ cash_receipts            |                2 | receipt_number              | character varying           | NO          |                                                  | 
+ cash_receipts            |                3 | payment_id                  | uuid                        | NO          |                                                  | FOREIGN KEY
+ cash_receipts            |                4 | amount_received             | numeric                     | NO          |                                                  | 
+ cash_receipts            |                5 | received_at                 | timestamp with time zone    | NO          | now()                                            | 
+ cash_receipts            |                6 | collected_by                | uuid                        | NO          |                                                  | FOREIGN KEY
+ cash_receipts            |                7 | confirmed_by                | uuid                        | YES         |                                                  | FOREIGN KEY
+ cash_receipts            |                8 | confirmed_at                | timestamp with time zone    | YES         |                                                  | 
+ cash_receipts            |                9 | pdf_storage_url             | text                        | YES         |                                                  | 
+ cash_receipts            |               10 | remarks                     | text                        | YES         |                                                  | 
+ cash_receipts            |               11 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ cash_receipts            |               12 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ customer_addresses       |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ customer_addresses       |                2 | customer_id                 | uuid                        | NO          |                                                  | FOREIGN KEY
+ customer_addresses       |                3 | label                       | character varying           | NO          |                                                  | 
+ customer_addresses       |                4 | address_type                | character varying           | NO          | 'DELIVERY'::character varying                    | 
+ customer_addresses       |                5 | contact_name                | character varying           | YES         |                                                  | 
+ customer_addresses       |                6 | contact_phone               | character varying           | YES         |                                                  | 
+ customer_addresses       |                7 | line1                       | character varying           | NO          |                                                  | 
+ customer_addresses       |                8 | line2                       | character varying           | YES         |                                                  | 
+ customer_addresses       |                9 | landmark                    | character varying           | YES         |                                                  | 
+ customer_addresses       |               10 | city                        | character varying           | NO          |                                                  | 
+ customer_addresses       |               11 | district                    | character varying           | YES         |                                                  | 
+ customer_addresses       |               12 | state                       | character varying           | NO          | 'Tamil Nadu'::character varying                  | 
+ customer_addresses       |               13 | postal_code                 | character varying           | NO          |                                                  | 
+ customer_addresses       |               14 | country                     | character varying           | NO          | 'India'::character varying                       | 
+ customer_addresses       |               15 | latitude                    | numeric                     | YES         |                                                  | 
+ customer_addresses       |               16 | longitude                   | numeric                     | YES         |                                                  | 
+ customer_addresses       |               17 | is_default                  | boolean                     | NO          | false                                            | 
+ customer_addresses       |               18 | is_active                   | boolean                     | NO          | true                                             | 
+ customer_addresses       |               19 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ customer_addresses       |               20 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ customer_notes           |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ customer_notes           |                2 | customer_id                 | uuid                        | NO          |                                                  | FOREIGN KEY
+ customer_notes           |                3 | note_type                   | character varying           | NO          | 'NOTE'::character varying                        | 
+ customer_notes           |                4 | subject                     | character varying           | YES         |                                                  | 
+ customer_notes           |                5 | content                     | text                        | NO          |                                                  | 
+ customer_notes           |                6 | created_by                  | uuid                        | YES         |                                                  | FOREIGN KEY
+ customer_notes           |                7 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ customer_notes           |                8 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ customer_projects        |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ customer_projects        |                2 | customer_id                 | uuid                        | NO          |                                                  | FOREIGN KEY
+ customer_projects        |                3 | project_code                | character varying           | NO          |                                                  | 
+ customer_projects        |                4 | project_name                | character varying           | NO          |                                                  | 
+ customer_projects        |                5 | project_type                | character varying           | YES         |                                                  | 
+ customer_projects        |                6 | site_address_id             | uuid                        | YES         |                                                  | FOREIGN KEY
+ customer_projects        |                7 | site_engineer               | character varying           | YES         |                                                  | 
+ customer_projects        |                8 | site_phone                  | character varying           | YES         |                                                  | 
+ customer_projects        |                9 | expected_start              | date                        | YES         |                                                  | 
+ customer_projects        |               10 | expected_end                | date                        | YES         |                                                  | 
+ customer_projects        |               11 | status                      | character varying           | NO          | 'ACTIVE'::character varying                      | 
+ customer_projects        |               12 | notes                       | text                        | YES         |                                                  | 
+ customer_projects        |               13 | is_active                   | boolean                     | NO          | true                                             | 
+ customer_projects        |               14 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ customer_projects        |               15 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ customers                |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ customers                |                2 | user_id                     | uuid                        | YES         |                                                  | FOREIGN KEY
+ customers                |                3 | customer_code               | character varying           | NO          |                                                  | 
+ customers                |                4 | customer_type               | character varying           | NO          |                                                  | 
+ customers                |                5 | is_guest                    | boolean                     | NO          | false                                            | 
+ customers                |                6 | full_name                   | character varying           | NO          |                                                  | 
+ customers                |                7 | business_name               | character varying           | YES         |                                                  | 
+ customers                |                8 | customer_category           | character varying           | YES         |                                                  | 
+ customers                |                9 | email                       | character varying           | YES         |                                                  | 
+ customers                |               10 | phone                       | character varying           | NO          |                                                  | 
+ customers                |               11 | alternate_phone             | character varying           | YES         |                                                  | 
+ customers                |               12 | gst_number                  | character varying           | YES         |                                                  | 
+ customers                |               13 | pan_number                  | character varying           | YES         |                                                  | 
+ customers                |               14 | has_custom_pricing          | boolean                     | NO          | false                                            | 
+ customers                |               15 | outstanding_balance         | numeric                     | NO          | 0.00                                             | 
+ customers                |               16 | notes                       | text                        | YES         |                                                  | 
+ customers                |               17 | is_active                   | boolean                     | NO          | true                                             | 
+ customers                |               18 | deleted_at                  | timestamp with time zone    | YES         |                                                  | 
+ customers                |               19 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ customers                |               20 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ deliveries               |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ deliveries               |                2 | delivery_number             | character varying           | NO          |                                                  | 
+ deliveries               |                3 | order_id                    | uuid                        | NO          |                                                  | FOREIGN KEY
+ deliveries               |                4 | customer_id                 | uuid                        | NO          |                                                  | FOREIGN KEY
+ deliveries               |                5 | customer_address_id         | uuid                        | YES         |                                                  | FOREIGN KEY
+ deliveries               |                6 | vehicle_id                  | uuid                        | YES         |                                                  | FOREIGN KEY
+ deliveries               |                7 | route_id                    | uuid                        | YES         |                                                  | FOREIGN KEY
+ deliveries               |                8 | transport_rate_id           | uuid                        | YES         |                                                  | FOREIGN KEY
+ deliveries               |                9 | assigned_driver_emp_id      | uuid                        | YES         |                                                  | FOREIGN KEY
+ deliveries               |               10 | delivery_person_name        | character varying           | YES         |                                                  | 
+ deliveries               |               11 | delivery_person_phone       | character varying           | YES         |                                                  | 
+ deliveries               |               12 | status                      | character varying           | NO          | 'PENDING_DISPATCH'::character varying            | 
+ deliveries               |               13 | estimated_weight_kg         | numeric                     | YES         |                                                  | 
+ deliveries               |               14 | final_dispatch_weight_kg    | numeric                     | YES         |                                                  | 
+ deliveries               |               15 | final_transport_amount      | numeric                     | NO          | 0.00                                             | 
+ deliveries               |               16 | transport_calc_snapshot     | jsonb                       | YES         |                                                  | 
+ deliveries               |               17 | dispatch_date               | timestamp with time zone    | YES         |                                                  | 
+ deliveries               |               18 | expected_delivery_date      | date                        | YES         |                                                  | 
+ deliveries               |               19 | actual_delivery_date        | timestamp with time zone    | YES         |                                                  | 
+ deliveries               |               20 | delivery_notes              | text                        | YES         |                                                  | 
+ deliveries               |               21 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ deliveries               |               22 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ delivery_confirmations   |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ delivery_confirmations   |                2 | delivery_id                 | uuid                        | NO          |                                                  | FOREIGN KEY
+ delivery_confirmations   |                3 | received_by_name            | character varying           | NO          |                                                  | 
+ delivery_confirmations   |                4 | received_by_phone           | character varying           | YES         |                                                  | 
+ delivery_confirmations   |                5 | proof_photo_url             | text                        | YES         |                                                  | 
+ delivery_confirmations   |                6 | signature_url               | text                        | YES         |                                                  | 
+ delivery_confirmations   |                7 | otp_verified                | boolean                     | NO          | false                                            | 
+ delivery_confirmations   |                8 | confirmed_at                | timestamp with time zone    | NO          | now()                                            | 
+ delivery_confirmations   |                9 | confirmed_by                | uuid                        | YES         |                                                  | FOREIGN KEY
+ delivery_confirmations   |               10 | remarks                     | text                        | YES         |                                                  | 
+ delivery_confirmations   |               11 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ delivery_confirmations   |               12 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ delivery_routes          |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ delivery_routes          |                2 | dispatch_address            | text                        | NO          |                                                  | 
+ delivery_routes          |                3 | delivery_address            | text                        | NO          |                                                  | 
+ delivery_routes          |                4 | distance_km                 | numeric                     | NO          |                                                  | 
+ delivery_routes          |                5 | calculation_method          | character varying           | NO          | 'GOOGLE_MAPS_DISTANCE_MATRIX'::character varying | 
+ delivery_routes          |                6 | estimated_duration_m        | integer                     | YES         |                                                  | 
+ delivery_routes          |                7 | route_metadata_json         | jsonb                       | YES         |                                                  | 
+ delivery_routes          |                8 | calculated_at               | timestamp with time zone    | NO          | now()                                            | 
+ delivery_routes          |                9 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ delivery_routes          |               10 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ delivery_status_history  |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ delivery_status_history  |                2 | delivery_id                 | uuid                        | NO          |                                                  | FOREIGN KEY
+ delivery_status_history  |                3 | status                      | character varying           | NO          |                                                  | 
+ delivery_status_history  |                4 | notes                       | text                        | YES         |                                                  | 
+ delivery_status_history  |                5 | changed_by                  | uuid                        | YES         |                                                  | FOREIGN KEY
+ delivery_status_history  |                6 | changed_at                  | timestamp with time zone    | NO          | now()                                            | 
+ delivery_status_history  |                7 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ delivery_status_history  |                8 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ employee_assignments     |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ employee_assignments     |                2 | task_id                     | uuid                        | NO          |                                                  | FOREIGN KEY
+ employee_assignments     |                3 | employee_id                 | uuid                        | NO          |                                                  | FOREIGN KEY
+ employee_assignments     |                4 | assigned_by                 | uuid                        | YES         |                                                  | FOREIGN KEY
+ employee_assignments     |                5 | assigned_at                 | timestamp with time zone    | NO          | now()                                            | 
+ employee_assignments     |                6 | status                      | character varying           | NO          | 'ASSIGNED'::character varying                    | 
+ employee_assignments     |                7 | notes                       | text                        | YES         |                                                  | 
+ employee_assignments     |                8 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ employee_assignments     |                9 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ employees                |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ employees                |                2 | user_id                     | uuid                        | NO          |                                                  | FOREIGN KEY
+ employees                |                3 | employee_code               | character varying           | NO          |                                                  | 
+ employees                |                4 | designation                 | character varying           | NO          |                                                  | 
+ employees                |                5 | department                  | character varying           | NO          |                                                  | 
+ employees                |                6 | skill_set                   | text                        | YES         |                                                  | 
+ employees                |                7 | joining_date                | date                        | NO          |                                                  | 
+ employees                |                8 | daily_wage_rate             | numeric                     | NO          | 0.00                                             | 
+ employees                |                9 | is_available                | boolean                     | NO          | true                                             | 
+ employees                |               10 | is_active                   | boolean                     | NO          | true                                             | 
+ employees                |               11 | deleted_at                  | timestamp with time zone    | YES         |                                                  | 
+ employees                |               12 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ employees                |               13 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ fabrication_templates    |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ fabrication_templates    |                2 | product_id                  | uuid                        | YES         |                                                  | FOREIGN KEY
+ fabrication_templates    |                3 | template_code               | character varying           | NO          |                                                  | 
+ fabrication_templates    |                4 | template_name               | character varying           | NO          |                                                  | 
+ fabrication_templates    |                5 | design_style                | character varying           | YES         |                                                  | 
+ fabrication_templates    |                6 | default_material_type       | character varying           | YES         |                                                  | 
+ fabrication_templates    |                7 | default_finish_type         | character varying           | YES         |                                                  | 
+ fabrication_templates    |                8 | default_labour_hours        | numeric                     | NO          | 0.00                                             | 
+ fabrication_templates    |                9 | wastage_percent             | numeric                     | NO          | 5.00                                             | 
+ fabrication_templates    |               10 | formula_metadata            | jsonb                       | YES         |                                                  | 
+ fabrication_templates    |               11 | is_active                   | boolean                     | NO          | true                                             | 
+ fabrication_templates    |               12 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ fabrication_templates    |               13 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ finishing_rates          |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ finishing_rates          |                2 | rate_code                   | character varying           | NO          |                                                  | 
+ finishing_rates          |                3 | finish_type                 | character varying           | NO          |                                                  | 
+ finishing_rates          |                4 | description                 | character varying           | YES         |                                                  | 
+ finishing_rates          |                5 | rate_unit                   | character varying           | NO          |                                                  | 
+ finishing_rates          |                6 | rate_amount                 | numeric                     | NO          |                                                  | 
+ finishing_rates          |                7 | effective_from              | timestamp with time zone    | NO          | now()                                            | 
+ finishing_rates          |                8 | effective_to                | timestamp with time zone    | YES         |                                                  | 
+ finishing_rates          |                9 | is_active                   | boolean                     | NO          | true                                             | 
+ finishing_rates          |               10 | updated_by                  | uuid                        | YES         |                                                  | FOREIGN KEY
+ finishing_rates          |               11 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ finishing_rates          |               12 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ flyway_schema_history    |                1 | installed_rank              | integer                     | NO          |                                                  | PRIMARY KEY
+ flyway_schema_history    |                2 | version                     | character varying           | YES         |                                                  | 
+ flyway_schema_history    |                3 | description                 | character varying           | NO          |                                                  | 
+ flyway_schema_history    |                4 | type                        | character varying           | NO          |                                                  | 
+ flyway_schema_history    |                5 | script                      | character varying           | NO          |                                                  | 
+ flyway_schema_history    |                6 | checksum                    | integer                     | YES         |                                                  | 
+ flyway_schema_history    |                7 | installed_by                | character varying           | NO          |                                                  | 
+ flyway_schema_history    |                8 | installed_on                | timestamp without time zone | NO          | now()                                            | 
+ flyway_schema_history    |                9 | execution_time              | integer                     | NO          |                                                  | 
+ flyway_schema_history    |               10 | success                     | boolean                     | NO          |                                                  | 
+ goods_receipts           |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ goods_receipts           |                2 | receipt_number              | character varying           | NO          |                                                  | 
+ goods_receipts           |                3 | purchase_order_id           | uuid                        | NO          |                                                  | FOREIGN KEY
+ goods_receipts           |                4 | supplier_invoice_no         | character varying           | YES         |                                                  | 
+ goods_receipts           |                5 | received_date               | timestamp with time zone    | NO          | now()                                            | 
+ goods_receipts           |                6 | received_by                 | uuid                        | YES         |                                                  | FOREIGN KEY
+ goods_receipts           |                7 | remarks                     | text                        | YES         |                                                  | 
+ goods_receipts           |                8 | receipt_items_json          | jsonb                       | NO          |                                                  | 
+ goods_receipts           |                9 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ goods_receipts           |               10 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ inventory                |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ inventory                |                2 | material_id                 | uuid                        | NO          |                                                  | FOREIGN KEY
+ inventory                |                3 | available_stock             | numeric                     | NO          | 0.0000                                           | 
+ inventory                |                4 | reserved_stock              | numeric                     | NO          | 0.0000                                           | 
+ inventory                |                5 | consumed_stock              | numeric                     | NO          | 0.0000                                           | 
+ inventory                |                6 | warehouse_loc               | character varying           | YES         |                                                  | 
+ inventory                |                7 | version                     | bigint                      | NO          | 0                                                | 
+ inventory                |                8 | last_audited_at             | timestamp with time zone    | YES         |                                                  | 
+ inventory                |                9 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ inventory                |               10 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ invoice_items            |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ invoice_items            |                2 | invoice_id                  | uuid                        | NO          |                                                  | FOREIGN KEY
+ invoice_items            |                3 | item_name                   | character varying           | NO          |                                                  | 
+ invoice_items            |                4 | description                 | text                        | YES         |                                                  | 
+ invoice_items            |                5 | hsn_sac_code                | character varying           | YES         |                                                  | 
+ invoice_items            |                6 | quantity                    | numeric                     | NO          |                                                  | 
+ invoice_items            |                7 | unit_price                  | numeric                     | NO          |                                                  | 
+ invoice_items            |                8 | gst_percent                 | numeric                     | NO          | 18.00                                            | 
+ invoice_items            |                9 | tax_amount                  | numeric                     | NO          | 0.00                                             | 
+ invoice_items            |               10 | line_total                  | numeric                     | NO          |                                                  | 
+ invoice_items            |               11 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ invoice_items            |               12 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ invoices                 |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ invoices                 |                2 | invoice_number              | character varying           | NO          |                                                  | 
+ invoices                 |                3 | order_id                    | uuid                        | NO          |                                                  | FOREIGN KEY
+ invoices                 |                4 | customer_id                 | uuid                        | NO          |                                                  | FOREIGN KEY
+ invoices                 |                5 | invoice_date                | date                        | NO          | CURRENT_DATE                                     | 
+ invoices                 |                6 | due_date                    | date                        | YES         |                                                  | 
+ invoices                 |                7 | status                      | character varying           | NO          | 'ISSUED'::character varying                      | 
+ invoices                 |                8 | customer_name               | character varying           | NO          |                                                  | 
+ invoices                 |                9 | customer_address            | text                        | NO          |                                                  | 
+ invoices                 |               10 | customer_gst                | character varying           | YES         |                                                  | 
+ invoices                 |               11 | material_cost               | numeric                     | NO          | 0.00                                             | 
+ invoices                 |               12 | labour_cost                 | numeric                     | NO          | 0.00                                             | 
+ invoices                 |               13 | finishing_cost              | numeric                     | NO          | 0.00                                             | 
+ invoices                 |               14 | transport_cost              | numeric                     | NO          | 0.00                                             | 
+ invoices                 |               15 | other_charges               | numeric                     | NO          | 0.00                                             | 
+ invoices                 |               16 | subtotal_amount             | numeric                     | NO          |                                                  | 
+ invoices                 |               17 | discount_amount             | numeric                     | NO          | 0.00                                             | 
+ invoices                 |               18 | adjustment_amount           | numeric                     | NO          | 0.00                                             | 
+ invoices                 |               19 | gst_rate_percent            | numeric                     | NO          | 18.00                                            | 
+ invoices                 |               20 | cgst_amount                 | numeric                     | NO          | 0.00                                             | 
+ invoices                 |               21 | sgst_amount                 | numeric                     | NO          | 0.00                                             | 
+ invoices                 |               22 | igst_amount                 | numeric                     | NO          | 0.00                                             | 
+ invoices                 |               23 | total_gst_amount            | numeric                     | NO          | 0.00                                             | 
+ invoices                 |               24 | total_amount                | numeric                     | NO          |                                                  | 
+ invoices                 |               25 | advance_paid                | numeric                     | NO          | 0.00                                             | 
+ invoices                 |               26 | total_paid                  | numeric                     | NO          | 0.00                                             | 
+ invoices                 |               27 | outstanding_balance         | numeric                     | NO          |                                                  | 
+ invoices                 |               28 | payment_terms               | text                        | YES         |                                                  | 
+ invoices                 |               29 | pdf_storage_url             | text                        | YES         |                                                  | 
+ invoices                 |               30 | created_by                  | uuid                        | YES         |                                                  | FOREIGN KEY
+ invoices                 |               31 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ invoices                 |               32 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ labour_rates             |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ labour_rates             |                2 | rate_code                   | character varying           | NO          |                                                  | 
+ labour_rates             |                3 | operation_type              | character varying           | NO          |                                                  | 
+ labour_rates             |                4 | description                 | character varying           | NO          |                                                  | 
+ labour_rates             |                5 | rate_unit                   | character varying           | NO          |                                                  | 
+ labour_rates             |                6 | rate_amount                 | numeric                     | NO          |                                                  | 
+ labour_rates             |                7 | effective_from              | timestamp with time zone    | NO          | now()                                            | 
+ labour_rates             |                8 | effective_to                | timestamp with time zone    | YES         |                                                  | 
+ labour_rates             |                9 | is_active                   | boolean                     | NO          | true                                             | 
+ labour_rates             |               10 | updated_by                  | uuid                        | YES         |                                                  | FOREIGN KEY
+ labour_rates             |               11 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ labour_rates             |               12 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ material_allocations     |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ material_allocations     |                2 | order_id                    | uuid                        | NO          |                                                  | FOREIGN KEY
+ material_allocations     |                3 | work_order_id               | uuid                        | YES         |                                                  | FOREIGN KEY
+ material_allocations     |                4 | material_id                 | uuid                        | NO          |                                                  | FOREIGN KEY
+ material_allocations     |                5 | allocated_qty               | numeric                     | NO          |                                                  | 
+ material_allocations     |                6 | consumed_qty                | numeric                     | NO          | 0.0000                                           | 
+ material_allocations     |                7 | released_qty                | numeric                     | NO          | 0.0000                                           | 
+ material_allocations     |                8 | status                      | character varying           | NO          | 'RESERVED'::character varying                    | 
+ material_allocations     |                9 | allocated_by                | uuid                        | YES         |                                                  | FOREIGN KEY
+ material_allocations     |               10 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ material_allocations     |               11 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ material_bom             |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ material_bom             |                2 | template_id                 | uuid                        | NO          |                                                  | FOREIGN KEY
+ material_bom             |                3 | material_id                 | uuid                        | NO          |                                                  | FOREIGN KEY
+ material_bom             |                4 | quantity_per_unit           | numeric                     | NO          |                                                  | 
+ material_bom             |                5 | scaling_basis               | character varying           | NO          | 'FIXED'::character varying                       | 
+ material_bom             |                6 | wastage_percent             | numeric                     | NO          | 0.00                                             | 
+ material_bom             |                7 | notes                       | text                        | YES         |                                                  | 
+ material_bom             |                8 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ material_bom             |                9 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ material_categories      |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ material_categories      |                2 | code                        | character varying           | NO          |                                                  | 
+ material_categories      |                3 | name                        | character varying           | NO          |                                                  | 
+ material_categories      |                4 | description                 | text                        | YES         |                                                  | 
+ material_categories      |                5 | is_active                   | boolean                     | NO          | true                                             | 
+ material_categories      |                6 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ material_categories      |                7 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ material_consumption     |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ material_consumption     |                2 | order_id                    | uuid                        | NO          |                                                  | FOREIGN KEY
+ material_consumption     |                3 | work_order_id               | uuid                        | YES         |                                                  | FOREIGN KEY
+ material_consumption     |                4 | material_id                 | uuid                        | NO          |                                                  | FOREIGN KEY
+ material_consumption     |                5 | consumed_qty                | numeric                     | NO          |                                                  | 
+ material_consumption     |                6 | wastage_qty                 | numeric                     | NO          | 0.0000                                           | 
+ material_consumption     |                7 | recorded_by                 | uuid                        | YES         |                                                  | FOREIGN KEY
+ material_consumption     |                8 | recorded_at                 | timestamp with time zone    | NO          | now()                                            | 
+ material_consumption     |                9 | notes                       | text                        | YES         |                                                  | 
+ material_consumption     |               10 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ material_consumption     |               11 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ material_rates           |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ material_rates           |                2 | material_id                 | uuid                        | NO          |                                                  | FOREIGN KEY
+ material_rates           |                3 | rate_unit                   | character varying           | NO          |                                                  | 
+ material_rates           |                4 | rate_amount                 | numeric                     | NO          |                                                  | 
+ material_rates           |                5 | effective_from              | timestamp with time zone    | NO          | now()                                            | 
+ material_rates           |                6 | effective_to                | timestamp with time zone    | YES         |                                                  | 
+ material_rates           |                7 | is_current                  | boolean                     | NO          | true                                             | 
+ material_rates           |                8 | updated_by                  | uuid                        | YES         |                                                  | FOREIGN KEY
+ material_rates           |                9 | notes                       | text                        | YES         |                                                  | 
+ material_rates           |               10 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ material_rates           |               11 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ materials                |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ materials                |                2 | category_id                 | uuid                        | NO          |                                                  | FOREIGN KEY
+ materials                |                3 | material_code               | character varying           | NO          |                                                  | 
+ materials                |                4 | name                        | character varying           | NO          |                                                  | 
+ materials                |                5 | specification               | character varying           | YES         |                                                  | 
+ materials                |                6 | grade                       | character varying           | YES         |                                                  | 
+ materials                |                7 | thickness_mm                | numeric                     | YES         |                                                  | 
+ materials                |                8 | unit_of_measure             | character varying           | NO          |                                                  | 
+ materials                |                9 | weight_per_unit_kg          | numeric                     | YES         |                                                  | 
+ materials                |               10 | minimum_stock               | numeric                     | NO          | 0.0000                                           | 
+ materials                |               11 | reorder_quantity            | numeric                     | NO          | 0.0000                                           | 
+ materials                |               12 | last_purchase_rate          | numeric                     | NO          | 0.00                                             | 
+ materials                |               13 | is_sample_data              | boolean                     | NO          | false                                            | 
+ materials                |               14 | is_active                   | boolean                     | NO          | true                                             | 
+ materials                |               15 | deleted_at                  | timestamp with time zone    | YES         |                                                  | 
+ materials                |               16 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ materials                |               17 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ notification_preferences |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ notification_preferences |                2 | user_id                     | uuid                        | NO          |                                                  | FOREIGN KEY
+ notification_preferences |                3 | in_app_enabled              | boolean                     | NO          | true                                             | 
+ notification_preferences |                4 | push_enabled                | boolean                     | NO          | true                                             | 
+ notification_preferences |                5 | email_enabled               | boolean                     | NO          | false                                            | 
+ notification_preferences |                6 | fcm_device_token            | text                        | YES         |                                                  | 
+ notification_preferences |                7 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ notification_preferences |                8 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ notifications            |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ notifications            |                2 | user_id                     | uuid                        | NO          |                                                  | FOREIGN KEY
+ notifications            |                3 | category                    | character varying           | NO          |                                                  | 
+ notifications            |                4 | title                       | character varying           | NO          |                                                  | 
+ notifications            |                5 | message                     | text                        | NO          |                                                  | 
+ notifications            |                6 | reference_type              | character varying           | YES         |                                                  | 
+ notifications            |                7 | reference_id                | uuid                        | YES         |                                                  | 
+ notifications            |                8 | action_url                  | character varying           | YES         |                                                  | 
+ notifications            |                9 | is_read                     | boolean                     | NO          | false                                            | 
+ notifications            |               10 | read_at                     | timestamp with time zone    | YES         |                                                  | 
+ notifications            |               11 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ notifications            |               12 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ order_items              |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ order_items              |                2 | order_id                    | uuid                        | NO          |                                                  | FOREIGN KEY
+ order_items              |                3 | quotation_item_id           | uuid                        | YES         |                                                  | FOREIGN KEY
+ order_items              |                4 | product_id                  | uuid                        | YES         |                                                  | FOREIGN KEY
+ order_items              |                5 | item_name                   | character varying           | NO          |                                                  | 
+ order_items              |                6 | description                 | text                        | YES         |                                                  | 
+ order_items              |                7 | width_ft                    | numeric                     | YES         |                                                  | 
+ order_items              |                8 | height_ft                   | numeric                     | YES         |                                                  | 
+ order_items              |                9 | quantity                    | numeric                     | NO          |                                                  | 
+ order_items              |               10 | estimated_weight_kg         | numeric                     | YES         |                                                  | 
+ order_items              |               11 | line_total                  | numeric                     | NO          |                                                  | 
+ order_items              |               12 | spec_snapshot_json          | jsonb                       | NO          | '{}'::jsonb                                      | 
+ order_items              |               13 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ order_items              |               14 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ orders                   |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ orders                   |                2 | order_number                | character varying           | NO          |                                                  | 
+ orders                   |                3 | quotation_id                | uuid                        | NO          |                                                  | FOREIGN KEY
+ orders                   |                4 | customer_id                 | uuid                        | NO          |                                                  | FOREIGN KEY
+ orders                   |                5 | project_id                  | uuid                        | YES         |                                                  | FOREIGN KEY
+ orders                   |                6 | delivery_address_id         | uuid                        | YES         |                                                  | FOREIGN KEY
+ orders                   |                7 | status                      | character varying           | NO          | 'ORDER_CONFIRMED'::character varying             | 
+ orders                   |                8 | order_date                  | timestamp with time zone    | NO          | now()                                            | 
+ orders                   |                9 | expected_delivery_date      | date                        | YES         |                                                  | 
+ orders                   |               10 | actual_completion_date      | timestamp with time zone    | YES         |                                                  | 
+ orders                   |               11 | subtotal_amount             | numeric                     | NO          |                                                  | 
+ orders                   |               12 | discount_amount             | numeric                     | NO          | 0.00                                             | 
+ orders                   |               13 | gst_amount                  | numeric                     | NO          | 0.00                                             | 
+ orders                   |               14 | total_amount                | numeric                     | NO          |                                                  | 
+ orders                   |               15 | accepted_quotation_snapshot | jsonb                       | NO          |                                                  | 
+ orders                   |               16 | customer_notes              | text                        | YES         |                                                  | 
+ orders                   |               17 | approved_by                 | uuid                        | YES         |                                                  | FOREIGN KEY
+ orders                   |               18 | approved_at                 | timestamp with time zone    | YES         |                                                  | 
+ orders                   |               19 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ orders                   |               20 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ payment_transactions     |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ payment_transactions     |                2 | payment_id                  | uuid                        | NO          |                                                  | FOREIGN KEY
+ payment_transactions     |                3 | gateway_name                | character varying           | NO          | 'RAZORPAY'::character varying                    | 
+ payment_transactions     |                4 | gateway_order_id            | character varying           | YES         |                                                  | 
+ payment_transactions     |                5 | gateway_payment_id          | character varying           | YES         |                                                  | 
+ payment_transactions     |                6 | gateway_event_id            | character varying           | YES         |                                                  | 
+ payment_transactions     |                7 | idempotency_key             | character varying           | NO          |                                                  | 
+ payment_transactions     |                8 | signature_verified          | boolean                     | NO          | false                                            | 
+ payment_transactions     |                9 | status                      | character varying           | NO          |                                                  | 
+ payment_transactions     |               10 | raw_payload                 | jsonb                       | YES         |                                                  | 
+ payment_transactions     |               11 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ payment_transactions     |               12 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ payments                 |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ payments                 |                2 | payment_reference           | character varying           | NO          |                                                  | 
+ payments                 |                3 | invoice_id                  | uuid                        | NO          |                                                  | FOREIGN KEY
+ payments                 |                4 | order_id                    | uuid                        | NO          |                                                  | FOREIGN KEY
+ payments                 |                5 | customer_id                 | uuid                        | NO          |                                                  | FOREIGN KEY
+ payments                 |                6 | payment_type                | character varying           | NO          |                                                  | 
+ payments                 |                7 | payment_method              | character varying           | NO          |                                                  | 
+ payments                 |                8 | amount                      | numeric                     | NO          |                                                  | 
+ payments                 |                9 | currency                    | character varying           | NO          | 'INR'::character varying                         | 
+ payments                 |               10 | status                      | character varying           | NO          | 'PENDING'::character varying                     | 
+ payments                 |               11 | paid_at                     | timestamp with time zone    | YES         |                                                  | 
+ payments                 |               12 | verified_by                 | uuid                        | YES         |                                                  | FOREIGN KEY
+ payments                 |               13 | notes                       | text                        | YES         |                                                  | 
+ payments                 |               14 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ payments                 |               15 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ permissions              |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ permissions              |                2 | code                        | character varying           | NO          |                                                  | 
+ permissions              |                3 | module                      | character varying           | NO          |                                                  | 
+ permissions              |                4 | description                 | text                        | YES         |                                                  | 
+ permissions              |                5 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ permissions              |                6 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ pricing_history          |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ pricing_history          |                2 | rate_entity                 | character varying           | NO          |                                                  | 
+ pricing_history          |                3 | rate_entity_id              | uuid                        | NO          |                                                  | 
+ pricing_history          |                4 | previous_rate               | jsonb                       | YES         |                                                  | 
+ pricing_history          |                5 | new_rate                    | jsonb                       | NO          |                                                  | 
+ pricing_history          |                6 | change_reason               | text                        | YES         |                                                  | 
+ pricing_history          |                7 | effective_date              | timestamp with time zone    | NO          | now()                                            | 
+ pricing_history          |                8 | changed_by                  | uuid                        | YES         |                                                  | FOREIGN KEY
+ pricing_history          |                9 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ pricing_history          |               10 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ pricing_rules            |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ pricing_rules            |                2 | rule_code                   | character varying           | NO          |                                                  | 
+ pricing_rules            |                3 | rule_name                   | character varying           | NO          |                                                  | 
+ pricing_rules            |                4 | product_category_id         | uuid                        | YES         |                                                  | FOREIGN KEY
+ pricing_rules            |                5 | customer_id                 | uuid                        | YES         |                                                  | FOREIGN KEY
+ pricing_rules            |                6 | pricing_method              | character varying           | NO          |                                                  | 
+ pricing_rules            |                7 | area_rate_per_sqft          | numeric                     | YES         |                                                  | 
+ pricing_rules            |                8 | wastage_percent             | numeric                     | NO          | 5.00                                             | 
+ pricing_rules            |                9 | gst_rate_percent            | numeric                     | NO          | 18.00                                            | 
+ pricing_rules            |               10 | discount_cap_percent        | numeric                     | NO          | 10.00                                            | 
+ pricing_rules            |               11 | effective_from              | timestamp with time zone    | NO          | now()                                            | 
+ pricing_rules            |               12 | effective_to                | timestamp with time zone    | YES         |                                                  | 
+ pricing_rules            |               13 | is_active                   | boolean                     | NO          | true                                             | 
+ pricing_rules            |               14 | created_by                  | uuid                        | YES         |                                                  | FOREIGN KEY
+ pricing_rules            |               15 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ pricing_rules            |               16 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ product_categories       |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ product_categories       |                2 | parent_id                   | uuid                        | YES         |                                                  | FOREIGN KEY
+ product_categories       |                3 | name                        | character varying           | NO          |                                                  | 
+ product_categories       |                4 | slug                        | character varying           | NO          |                                                  | 
+ product_categories       |                5 | description                 | text                        | YES         |                                                  | 
+ product_categories       |                6 | image_url                   | text                        | YES         |                                                  | 
+ product_categories       |                7 | display_order               | integer                     | NO          | 0                                                | 
+ product_categories       |                8 | is_sample_data              | boolean                     | NO          | false                                            | 
+ product_categories       |                9 | is_active                   | boolean                     | NO          | true                                             | 
+ product_categories       |               10 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ product_categories       |               11 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ product_images           |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ product_images           |                2 | product_id                  | uuid                        | NO          |                                                  | FOREIGN KEY
+ product_images           |                3 | image_url                   | text                        | NO          |                                                  | 
+ product_images           |                4 | storage_key                 | character varying           | YES         |                                                  | 
+ product_images           |                5 | alt_text                    | character varying           | YES         |                                                  | 
+ product_images           |                6 | is_primary                  | boolean                     | NO          | false                                            | 
+ product_images           |                7 | display_order               | integer                     | NO          | 0                                                | 
+ product_images           |                8 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ product_images           |                9 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ product_specifications   |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ product_specifications   |                2 | product_id                  | uuid                        | NO          |                                                  | FOREIGN KEY
+ product_specifications   |                3 | spec_key                    | character varying           | NO          |                                                  | 
+ product_specifications   |                4 | spec_value                  | character varying           | NO          |                                                  | 
+ product_specifications   |                5 | unit                        | character varying           | YES         |                                                  | 
+ product_specifications   |                6 | display_order               | integer                     | NO          | 0                                                | 
+ product_specifications   |                7 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ product_specifications   |                8 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ production_tasks         |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ production_tasks         |                2 | work_order_id               | uuid                        | NO          |                                                  | FOREIGN KEY
+ production_tasks         |                3 | stage_name                  | character varying           | NO          |                                                  | 
+ production_tasks         |                4 | task_title                  | character varying           | NO          |                                                  | 
+ production_tasks         |                5 | task_description            | text                        | YES         |                                                  | 
+ production_tasks         |                6 | sequence_order              | integer                     | NO          | 1                                                | 
+ production_tasks         |                7 | status                      | character varying           | NO          | 'PENDING'::character varying                     | 
+ production_tasks         |                8 | planned_end_date            | date                        | YES         |                                                  | 
+ production_tasks         |                9 | actual_completed_at         | timestamp with time zone    | YES         |                                                  | 
+ production_tasks         |               10 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ production_tasks         |               11 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ products                 |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ products                 |                2 | category_id                 | uuid                        | NO          |                                                  | FOREIGN KEY
+ products                 |                3 | sku                         | character varying           | NO          |                                                  | 
+ products                 |                4 | name                        | character varying           | NO          |                                                  | 
+ products                 |                5 | slug                        | character varying           | NO          |                                                  | 
+ products                 |                6 | short_description           | character varying           | YES         |                                                  | 
+ products                 |                7 | description                 | text                        | YES         |                                                  | 
+ products                 |                8 | pricing_method              | character varying           | NO          |                                                  | 
+ products                 |                9 | is_customizable             | boolean                     | NO          | true                                             | 
+ products                 |               10 | default_width_ft            | numeric                     | YES         |                                                  | 
+ products                 |               11 | default_height_ft           | numeric                     | YES         |                                                  | 
+ products                 |               12 | estimated_weight_kg         | numeric                     | YES         |                                                  | 
+ products                 |               13 | hsn_sac_code                | character varying           | YES         |                                                  | 
+ products                 |               14 | gst_rate_percent            | numeric                     | NO          | 18.00                                            | 
+ products                 |               15 | is_featured                 | boolean                     | NO          | false                                            | 
+ products                 |               16 | is_sample_data              | boolean                     | NO          | false                                            | 
+ products                 |               17 | is_active                   | boolean                     | NO          | true                                             | 
+ products                 |               18 | deleted_at                  | timestamp with time zone    | YES         |                                                  | 
+ products                 |               19 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ products                 |               20 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ purchase_order_items     |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ purchase_order_items     |                2 | purchase_order_id           | uuid                        | NO          |                                                  | FOREIGN KEY
+ purchase_order_items     |                3 | material_id                 | uuid                        | NO          |                                                  | FOREIGN KEY
+ purchase_order_items     |                4 | ordered_qty                 | numeric                     | NO          |                                                  | 
+ purchase_order_items     |                5 | received_qty                | numeric                     | NO          | 0.0000                                           | 
+ purchase_order_items     |                6 | unit_rate                   | numeric                     | NO          |                                                  | 
+ purchase_order_items     |                7 | gst_percent                 | numeric                     | NO          | 18.00                                            | 
+ purchase_order_items     |                8 | line_total                  | numeric                     | NO          |                                                  | 
+ purchase_order_items     |                9 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ purchase_order_items     |               10 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ purchase_orders          |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ purchase_orders          |                2 | po_number                   | character varying           | NO          |                                                  | 
+ purchase_orders          |                3 | supplier_id                 | uuid                        | NO          |                                                  | FOREIGN KEY
+ purchase_orders          |                4 | order_date                  | date                        | NO          | CURRENT_DATE                                     | 
+ purchase_orders          |                5 | expected_date               | date                        | YES         |                                                  | 
+ purchase_orders          |                6 | status                      | character varying           | NO          | 'DRAFT'::character varying                       | 
+ purchase_orders          |                7 | subtotal_amount             | numeric                     | NO          | 0.00                                             | 
+ purchase_orders          |                8 | tax_amount                  | numeric                     | NO          | 0.00                                             | 
+ purchase_orders          |                9 | total_amount                | numeric                     | NO          | 0.00                                             | 
+ purchase_orders          |               10 | paid_amount                 | numeric                     | NO          | 0.00                                             | 
+ purchase_orders          |               11 | notes                       | text                        | YES         |                                                  | 
+ purchase_orders          |               12 | created_by                  | uuid                        | YES         |                                                  | FOREIGN KEY
+ purchase_orders          |               13 | approved_by                 | uuid                        | YES         |                                                  | FOREIGN KEY
+ purchase_orders          |               14 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ purchase_orders          |               15 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ quality_inspections      |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ quality_inspections      |                2 | work_order_id               | uuid                        | NO          |                                                  | FOREIGN KEY
+ quality_inspections      |                3 | inspector_id                | uuid                        | NO          |                                                  | FOREIGN KEY
+ quality_inspections      |                4 | result                      | character varying           | NO          |                                                  | 
+ quality_inspections      |                5 | checklist_json              | jsonb                       | NO          | '{}'::jsonb                                      | 
+ quality_inspections      |                6 | remarks                     | text                        | YES         |                                                  | 
+ quality_inspections      |                7 | inspected_at                | timestamp with time zone    | NO          | now()                                            | 
+ quality_inspections      |                8 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ quality_inspections      |                9 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ quotation_approvals      |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ quotation_approvals      |                2 | quotation_id                | uuid                        | NO          |                                                  | FOREIGN KEY
+ quotation_approvals      |                3 | version_number              | integer                     | NO          |                                                  | 
+ quotation_approvals      |                4 | decision                    | character varying           | NO          |                                                  | 
+ quotation_approvals      |                5 | reviewed_by                 | uuid                        | YES         |                                                  | FOREIGN KEY
+ quotation_approvals      |                6 | comments                    | text                        | YES         |                                                  | 
+ quotation_approvals      |                7 | decided_at                  | timestamp with time zone    | NO          | now()                                            | 
+ quotation_approvals      |                8 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ quotation_approvals      |                9 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ quotation_items          |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ quotation_items          |                2 | quotation_id                | uuid                        | NO          |                                                  | FOREIGN KEY
+ quotation_items          |                3 | product_id                  | uuid                        | YES         |                                                  | FOREIGN KEY
+ quotation_items          |                4 | template_id                 | uuid                        | YES         |                                                  | FOREIGN KEY
+ quotation_items          |                5 | item_name                   | character varying           | NO          |                                                  | 
+ quotation_items          |                6 | description                 | text                        | YES         |                                                  | 
+ quotation_items          |                7 | pricing_method              | character varying           | NO          |                                                  | 
+ quotation_items          |                8 | width_ft                    | numeric                     | YES         |                                                  | 
+ quotation_items          |                9 | height_ft                   | numeric                     | YES         |                                                  | 
+ quotation_items          |               10 | area_sqft_per_unit          | numeric                     | YES         |                                                  | 
+ quotation_items          |               11 | quantity                    | numeric                     | NO          |                                                  | 
+ quotation_items          |               12 | total_area_sqft             | numeric                     | YES         |                                                  | 
+ quotation_items          |               13 | estimated_weight_kg         | numeric                     | YES         |                                                  | 
+ quotation_items          |               14 | material_preference         | character varying           | YES         |                                                  | 
+ quotation_items          |               15 | design_spec                 | character varying           | YES         |                                                  | 
+ quotation_items          |               16 | finish_spec                 | character varying           | YES         |                                                  | 
+ quotation_items          |               17 | installation_req            | boolean                     | NO          | false                                            | 
+ quotation_items          |               18 | unit_rate                   | numeric                     | NO          | 0.00                                             | 
+ quotation_items          |               19 | material_cost               | numeric                     | NO          | 0.00                                             | 
+ quotation_items          |               20 | labour_cost                 | numeric                     | NO          | 0.00                                             | 
+ quotation_items          |               21 | finishing_cost              | numeric                     | NO          | 0.00                                             | 
+ quotation_items          |               22 | line_total                  | numeric                     | NO          | 0.00                                             | 
+ quotation_items          |               23 | rate_snapshot_json          | jsonb                       | NO          | '{}'::jsonb                                      | 
+ quotation_items          |               24 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ quotation_items          |               25 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ quotation_versions       |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ quotation_versions       |                2 | quotation_id                | uuid                        | NO          |                                                  | FOREIGN KEY
+ quotation_versions       |                3 | version_number              | integer                     | NO          |                                                  | 
+ quotation_versions       |                4 | snapshot_json               | jsonb                       | NO          |                                                  | 
+ quotation_versions       |                5 | change_summary              | text                        | YES         |                                                  | 
+ quotation_versions       |                6 | created_by                  | uuid                        | YES         |                                                  | FOREIGN KEY
+ quotation_versions       |                7 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ quotation_versions       |                8 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ quotations               |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ quotations               |                2 | quotation_number            | character varying           | NO          |                                                  | 
+ quotations               |                3 | enquiry_id                  | uuid                        | YES         |                                                  | FOREIGN KEY
+ quotations               |                4 | customer_id                 | uuid                        | NO          |                                                  | FOREIGN KEY
+ quotations               |                5 | project_id                  | uuid                        | YES         |                                                  | FOREIGN KEY
+ quotations               |                6 | delivery_address_id         | uuid                        | YES         |                                                  | FOREIGN KEY
+ quotations               |                7 | version_number              | integer                     | NO          | 1                                                | 
+ quotations               |                8 | status                      | character varying           | NO          | 'DRAFT'::character varying                       | 
+ quotations               |                9 | pricing_summary_mode        | character varying           | NO          | 'HYBRID'::character varying                      | 
+ quotations               |               10 | material_cost               | numeric                     | NO          | 0.00                                             | 
+ quotations               |               11 | labour_cost                 | numeric                     | NO          | 0.00                                             | 
+ quotations               |               12 | cutting_charges             | numeric                     | NO          | 0.00                                             | 
+ quotations               |               13 | welding_charges             | numeric                     | NO          | 0.00                                             | 
+ quotations               |               14 | finishing_cost              | numeric                     | NO          | 0.00                                             | 
+ quotations               |               15 | painting_cost               | numeric                     | NO          | 0.00                                             | 
+ quotations               |               16 | installation_cost           | numeric                     | NO          | 0.00                                             | 
+ quotations               |               17 | wastage_cost                | numeric                     | NO          | 0.00                                             | 
+ quotations               |               18 | other_charges               | numeric                     | NO          | 0.00                                             | 
+ quotations               |               19 | transport_cost              | numeric                     | NO          | 0.00                                             | 
+ quotations               |               20 | is_transport_estimated      | boolean                     | NO          | true                                             | 
+ quotations               |               21 | estimated_total_weight_kg   | numeric                     | NO          | 0.0000                                           | 
+ quotations               |               22 | estimated_distance_km       | numeric                     | YES         |                                                  | 
+ quotations               |               23 | subtotal_amount             | numeric                     | NO          | 0.00                                             | 
+ quotations               |               24 | discount_amount             | numeric                     | NO          | 0.00                                             | 
+ quotations               |               25 | taxable_amount              | numeric                     | NO          | 0.00                                             | 
+ quotations               |               26 | gst_rate_percent            | numeric                     | NO          | 18.00                                            | 
+ quotations               |               27 | gst_amount                  | numeric                     | NO          | 0.00                                             | 
+ quotations               |               28 | total_amount                | numeric                     | NO          | 0.00                                             | 
+ quotations               |               29 | valid_until                 | date                        | YES         |                                                  | 
+ quotations               |               30 | terms_and_conditions        | text                        | YES         |                                                  | 
+ quotations               |               31 | customer_notes              | text                        | YES         |                                                  | 
+ quotations               |               32 | internal_notes              | text                        | YES         |                                                  | 
+ quotations               |               33 | rate_snapshot_json          | jsonb                       | NO          | '{}'::jsonb                                      | 
+ quotations               |               34 | pdf_storage_url             | text                        | YES         |                                                  | 
+ quotations               |               35 | created_by                  | uuid                        | YES         |                                                  | FOREIGN KEY
+ quotations               |               36 | approved_by                 | uuid                        | YES         |                                                  | FOREIGN KEY
+ quotations               |               37 | approved_at                 | timestamp with time zone    | YES         |                                                  | 
+ quotations               |               38 | customer_responded_at       | timestamp with time zone    | YES         |                                                  | 
+ quotations               |               39 | customer_feedback           | text                        | YES         |                                                  | 
+ quotations               |               40 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ quotations               |               41 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ refresh_tokens           |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ refresh_tokens           |                2 | user_id                     | uuid                        | NO          |                                                  | FOREIGN KEY
+ refresh_tokens           |                3 | token_hash                  | character varying           | NO          |                                                  | 
+ refresh_tokens           |                4 | device_info                 | character varying           | YES         |                                                  | 
+ refresh_tokens           |                5 | expires_at                  | timestamp with time zone    | NO          |                                                  | 
+ refresh_tokens           |                6 | revoked_at                  | timestamp with time zone    | YES         |                                                  | 
+ refresh_tokens           |                7 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ refresh_tokens           |                8 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ refunds                  |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ refunds                  |                2 | refund_reference            | character varying           | NO          |                                                  | 
+ refunds                  |                3 | payment_id                  | uuid                        | NO          |                                                  | FOREIGN KEY
+ refunds                  |                4 | gateway_refund_id           | character varying           | YES         |                                                  | 
+ refunds                  |                5 | amount                      | numeric                     | NO          |                                                  | 
+ refunds                  |                6 | reason                      | text                        | NO          |                                                  | 
+ refunds                  |                7 | status                      | character varying           | NO          | 'INITIATED'::character varying                   | 
+ refunds                  |                8 | processed_by                | uuid                        | YES         |                                                  | FOREIGN KEY
+ refunds                  |                9 | processed_at                | timestamp with time zone    | YES         |                                                  | 
+ refunds                  |               10 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ refunds                  |               11 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ role_permissions         |                1 | role_id                     | uuid                        | NO          |                                                  | PRIMARY KEY, FOREIGN KEY
+ role_permissions         |                2 | permission_id               | uuid                        | NO          |                                                  | FOREIGN KEY, PRIMARY KEY
+ role_permissions         |                3 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ roles                    |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ roles                    |                2 | code                        | character varying           | NO          |                                                  | 
+ roles                    |                3 | name                        | character varying           | NO          |                                                  | 
+ roles                    |                4 | description                 | text                        | YES         |                                                  | 
+ roles                    |                5 | is_system                   | boolean                     | NO          | true                                             | 
+ roles                    |                6 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ roles                    |                7 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ stock_transactions       |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ stock_transactions       |                2 | material_id                 | uuid                        | NO          |                                                  | FOREIGN KEY
+ stock_transactions       |                3 | transaction_type            | character varying           | NO          |                                                  | 
+ stock_transactions       |                4 | quantity                    | numeric                     | NO          |                                                  | 
+ stock_transactions       |                5 | unit_cost                   | numeric                     | YES         |                                                  | 
+ stock_transactions       |                6 | available_after             | numeric                     | NO          |                                                  | 
+ stock_transactions       |                7 | reserved_after              | numeric                     | NO          |                                                  | 
+ stock_transactions       |                8 | consumed_after              | numeric                     | NO          |                                                  | 
+ stock_transactions       |                9 | reference_type              | character varying           | NO          |                                                  | 
+ stock_transactions       |               10 | reference_id                | uuid                        | YES         |                                                  | 
+ stock_transactions       |               11 | remarks                     | text                        | YES         |                                                  | 
+ stock_transactions       |               12 | created_by                  | uuid                        | YES         |                                                  | FOREIGN KEY
+ stock_transactions       |               13 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ stock_transactions       |               14 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ supplier_payments        |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ supplier_payments        |                2 | payment_reference           | character varying           | NO          |                                                  | 
+ supplier_payments        |                3 | supplier_id                 | uuid                        | NO          |                                                  | FOREIGN KEY
+ supplier_payments        |                4 | purchase_order_id           | uuid                        | YES         |                                                  | FOREIGN KEY
+ supplier_payments        |                5 | amount                      | numeric                     | NO          |                                                  | 
+ supplier_payments        |                6 | payment_method              | character varying           | NO          |                                                  | 
+ supplier_payments        |                7 | payment_date                | timestamp with time zone    | NO          | now()                                            | 
+ supplier_payments        |                8 | transaction_ref             | character varying           | YES         |                                                  | 
+ supplier_payments        |                9 | recorded_by                 | uuid                        | YES         |                                                  | FOREIGN KEY
+ supplier_payments        |               10 | notes                       | text                        | YES         |                                                  | 
+ supplier_payments        |               11 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ supplier_payments        |               12 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ suppliers                |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ suppliers                |                2 | supplier_code               | character varying           | NO          |                                                  | 
+ suppliers                |                3 | company_name                | character varying           | NO          |                                                  | 
+ suppliers                |                4 | contact_person              | character varying           | YES         |                                                  | 
+ suppliers                |                5 | phone                       | character varying           | NO          |                                                  | 
+ suppliers                |                6 | email                       | character varying           | YES         |                                                  | 
+ suppliers                |                7 | gst_number                  | character varying           | YES         |                                                  | 
+ suppliers                |                8 | address                     | text                        | YES         |                                                  | 
+ suppliers                |                9 | city                        | character varying           | YES         |                                                  | 
+ suppliers                |               10 | state                       | character varying           | YES         |                                                  | 
+ suppliers                |               11 | payment_terms_days          | integer                     | NO          | 30                                               | 
+ suppliers                |               12 | outstanding_balance         | numeric                     | NO          | 0.00                                             | 
+ suppliers                |               13 | is_active                   | boolean                     | NO          | true                                             | 
+ suppliers                |               14 | deleted_at                  | timestamp with time zone    | YES         |                                                  | 
+ suppliers                |               15 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ suppliers                |               16 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ system_settings          |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ system_settings          |                2 | setting_key                 | character varying           | NO          |                                                  | 
+ system_settings          |                3 | setting_value               | text                        | NO          |                                                  | 
+ system_settings          |                4 | value_type                  | character varying           | NO          | 'STRING'::character varying                      | 
+ system_settings          |                5 | category                    | character varying           | NO          |                                                  | 
+ system_settings          |                6 | description                 | text                        | YES         |                                                  | 
+ system_settings          |                7 | is_public                   | boolean                     | NO          | false                                            | 
+ system_settings          |                8 | updated_by                  | uuid                        | YES         |                                                  | FOREIGN KEY
+ system_settings          |                9 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ system_settings          |               10 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ transport_rates          |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ transport_rates          |                2 | rate_code                   | character varying           | NO          |                                                  | 
+ transport_rates          |                3 | vehicle_type                | character varying           | NO          |                                                  | 
+ transport_rates          |                4 | min_weight_kg               | numeric                     | NO          | 0.00                                             | 
+ transport_rates          |                5 | max_weight_kg               | numeric                     | NO          |                                                  | 
+ transport_rates          |                6 | rate_per_kg_per_km          | numeric                     | NO          |                                                  | 
+ transport_rates          |                7 | minimum_charge              | numeric                     | NO          | 0.00                                             | 
+ transport_rates          |                8 | loading_charge              | numeric                     | NO          | 0.00                                             | 
+ transport_rates          |                9 | unloading_charge            | numeric                     | NO          | 0.00                                             | 
+ transport_rates          |               10 | trip_mode                   | character varying           | NO          | 'ONE_WAY'::character varying                     | 
+ transport_rates          |               11 | return_multiplier           | numeric                     | NO          | 1.00                                             | 
+ transport_rates          |               12 | effective_from              | timestamp with time zone    | NO          | now()                                            | 
+ transport_rates          |               13 | effective_to                | timestamp with time zone    | YES         |                                                  | 
+ transport_rates          |               14 | is_active                   | boolean                     | NO          | true                                             | 
+ transport_rates          |               15 | updated_by                  | uuid                        | YES         |                                                  | FOREIGN KEY
+ transport_rates          |               16 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ transport_rates          |               17 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ user_roles               |                1 | user_id                     | uuid                        | NO          |                                                  | PRIMARY KEY, FOREIGN KEY
+ user_roles               |                2 | role_id                     | uuid                        | NO          |                                                  | PRIMARY KEY, FOREIGN KEY
+ user_roles               |                3 | assigned_by                 | uuid                        | YES         |                                                  | FOREIGN KEY
+ user_roles               |                4 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ users                    |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ users                    |                2 | email                       | character varying           | YES         |                                                  | 
+ users                    |                3 | phone                       | character varying           | NO          |                                                  | 
+ users                    |                4 | password_hash               | character varying           | YES         |                                                  | 
+ users                    |                5 | full_name                   | character varying           | NO          |                                                  | 
+ users                    |                6 | user_type                   | character varying           | NO          |                                                  | 
+ users                    |                7 | status                      | character varying           | NO          | 'ACTIVE'::character varying                      | 
+ users                    |                8 | email_verified              | boolean                     | NO          | false                                            | 
+ users                    |                9 | phone_verified              | boolean                     | NO          | false                                            | 
+ users                    |               10 | last_login_at               | timestamp with time zone    | YES         |                                                  | 
+ users                    |               11 | is_active                   | boolean                     | NO          | true                                             | 
+ users                    |               12 | deleted_at                  | timestamp with time zone    | YES         |                                                  | 
+ users                    |               13 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ users                    |               14 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ vehicles                 |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ vehicles                 |                2 | registration_number         | character varying           | NO          |                                                  | 
+ vehicles                 |                3 | vehicle_type                | character varying           | NO          |                                                  | 
+ vehicles                 |                4 | model_name                  | character varying           | YES         |                                                  | 
+ vehicles                 |                5 | capacity_kg                 | numeric                     | NO          |                                                  | 
+ vehicles                 |                6 | driver_name                 | character varying           | YES         |                                                  | 
+ vehicles                 |                7 | driver_phone                | character varying           | YES         |                                                  | 
+ vehicles                 |                8 | is_active                   | boolean                     | NO          | true                                             | 
+ vehicles                 |                9 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ vehicles                 |               10 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ verification_challenges  |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ verification_challenges  |                2 | user_id                     | uuid                        | YES         |                                                  | FOREIGN KEY
+ verification_challenges  |                3 | target_phone                | character varying           | NO          |                                                  | 
+ verification_challenges  |                4 | purpose                     | character varying           | NO          |                                                  | 
+ verification_challenges  |                5 | code_hash                   | character varying           | NO          |                                                  | 
+ verification_challenges  |                6 | expires_at                  | timestamp with time zone    | NO          |                                                  | 
+ verification_challenges  |                7 | verified_at                 | timestamp with time zone    | YES         |                                                  | 
+ verification_challenges  |                8 | attempts                    | integer                     | NO          | 0                                                | 
+ verification_challenges  |                9 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ verification_challenges  |               10 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ work_media               |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ work_media               |                2 | work_order_id               | uuid                        | NO          |                                                  | FOREIGN KEY
+ work_media               |                3 | work_update_id              | uuid                        | YES         |                                                  | FOREIGN KEY
+ work_media               |                4 | media_type                  | character varying           | NO          |                                                  | 
+ work_media               |                5 | storage_provider            | character varying           | NO          | 'S3'::character varying                          | 
+ work_media               |                6 | storage_key                 | character varying           | NO          |                                                  | 
+ work_media               |                7 | media_url                   | text                        | NO          |                                                  | 
+ work_media               |                8 | mime_type                   | character varying           | NO          |                                                  | 
+ work_media               |                9 | file_size_bytes             | bigint                      | NO          |                                                  | 
+ work_media               |               10 | caption                     | character varying           | YES         |                                                  | 
+ work_media               |               11 | customer_visible            | boolean                     | NO          | false                                            | 
+ work_media               |               12 | approved_by                 | uuid                        | YES         |                                                  | FOREIGN KEY
+ work_media               |               13 | uploaded_by                 | uuid                        | NO          |                                                  | FOREIGN KEY
+ work_media               |               14 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ work_media               |               15 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ work_orders              |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ work_orders              |                2 | work_order_number           | character varying           | NO          |                                                  | 
+ work_orders              |                3 | order_id                    | uuid                        | NO          |                                                  | FOREIGN KEY
+ work_orders              |                4 | supervisor_id               | uuid                        | YES         |                                                  | FOREIGN KEY
+ work_orders              |                5 | current_stage               | character varying           | NO          | 'ORDER_CONFIRMED'::character varying             | 
+ work_orders              |                6 | progress_percent            | integer                     | NO          | 0                                                | 
+ work_orders              |                7 | planned_start_date          | date                        | YES         |                                                  | 
+ work_orders              |                8 | planned_end_date            | date                        | YES         |                                                  | 
+ work_orders              |                9 | actual_start_at             | timestamp with time zone    | YES         |                                                  | 
+ work_orders              |               10 | actual_end_at               | timestamp with time zone    | YES         |                                                  | 
+ work_orders              |               11 | work_instructions           | text                        | YES         |                                                  | 
+ work_orders              |               12 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ work_orders              |               13 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+ work_updates             |                1 | id                          | uuid                        | NO          | gen_random_uuid()                                | PRIMARY KEY
+ work_updates             |                2 | work_order_id               | uuid                        | NO          |                                                  | FOREIGN KEY
+ work_updates             |                3 | task_id                     | uuid                        | YES         |                                                  | FOREIGN KEY
+ work_updates             |                4 | stage_name                  | character varying           | NO          |                                                  | 
+ work_updates             |                5 | progress_pct                | integer                     | YES         |                                                  | 
+ work_updates             |                6 | notes                       | text                        | NO          |                                                  | 
+ work_updates             |                7 | updated_by                  | uuid                        | NO          |                                                  | FOREIGN KEY
+ work_updates             |                8 | created_at                  | timestamp with time zone    | NO          | now()                                            | 
+ work_updates             |                9 | updated_at                  | timestamp with time zone    | NO          | now()                                            | 
+(826 rows)
+
