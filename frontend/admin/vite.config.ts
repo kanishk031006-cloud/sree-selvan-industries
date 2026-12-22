@@ -1,12 +1,13 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import { createAutoApiProxyPlugin } from '../shared/viteAutoApiProxy.mjs';
 
 const fromAppNodeModules = (pkg: string) =>
   path.resolve(__dirname, './node_modules', pkg);
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), createAutoApiProxyPlugin({ ports: [8080, 8082] })],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -36,12 +37,8 @@ export default defineConfig({
       allow: ['..'],
     },
     proxy: {
-      '/api': {
-        target: 'http://localhost:8080',
-        changeOrigin: true,
-      },
       '/ws': {
-        target: 'http://localhost:8080',
+        target: process.env.VITE_BACKEND_URL ?? 'http://localhost:8080',
         ws: true,
       },
     },

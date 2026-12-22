@@ -136,6 +136,19 @@ class Phase2IdentityCrmIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.totalElements", greaterThanOrEqualTo(1)));
 
+        // Non-OWNER staff cannot create staff login accounts
+        mockMvc.perform(post("/api/v1/users/staff")
+                        .header("Authorization", "Bearer " + supervisorToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "fullName", "Unauthorized Staff",
+                                "phone", "9842211099",
+                                "email", "unauth@sreeselvan.test",
+                                "password", "StaffPass#2026",
+                                "roleCodes", List.of("EMPLOYEE")
+                        ))))
+                .andExpect(status().isForbidden());
+
         // 3. Public guest enquiry submitted for phone 9842211009
         mockMvc.perform(post("/api/v1/customers/guest-enquiry")
                         .contentType(MediaType.APPLICATION_JSON)

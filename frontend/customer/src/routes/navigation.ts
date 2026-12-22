@@ -7,7 +7,6 @@ import {
   FileSpreadsheet,
   FileText,
   FolderKanban,
-  Hammer,
   LayoutDashboard,
   Package,
   Truck,
@@ -23,7 +22,6 @@ export const PUBLIC_NAV_LINKS = [
   { label: "Services", to: "/services" },
   { label: "Projects", to: "/projects" },
   { label: "AI Quotation", to: "/ai-quotation" },
-  { label: "Enquiry", to: "/enquiry" },
   { label: "About", to: "/about" },
   { label: "Contact", to: "/contact" },
 ];
@@ -33,7 +31,6 @@ export const CUSTOMER_NAV_ITEMS: NavItem[] = [
   { label: "Profile", to: "/customer/profile", icon: Users },
   { label: "My Projects", to: "/customer/projects", icon: FolderKanban },
   { label: "Products", to: "/customer/products", icon: Package },
-  { label: "New Enquiry", to: "/customer/enquiry", icon: Hammer },
   { label: "AI Assistant", to: "/customer/ai-quotation", icon: Bot },
   { label: "Quotations", to: "/customer/quotations", icon: FileText },
   { label: "Orders", to: "/customer/orders", icon: ClipboardCheck },

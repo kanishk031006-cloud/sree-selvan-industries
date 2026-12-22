@@ -5,6 +5,7 @@ import { customersApi } from "@shared/api/phase2Api";
 import { productsApi } from "@shared/api/phase3Api";
 import { phase4Api } from "@shared/api/phase4Api";
 import { ordersApi, quotationsApi } from "@shared/api/erpApi";
+import { PriceDisclaimer } from "@shared/components/common/PriceDisclaimer";
 import { StatusBadge } from "@shared/components/common/StatusBadge";
 import { PageHeader } from "@shared/components/dashboard/PageHeader";
 import { Badge } from "@shared/components/ui/badge";
@@ -123,6 +124,8 @@ export function QuotationsAdminPage() {
           { label: "Quotations" },
         ]}
       />
+
+      <PriceDisclaimer />
 
       {feedbackMsg && (
         <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-900">

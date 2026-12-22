@@ -42,6 +42,7 @@ interface PortalLayoutProps {
   navItems: NavItem[];
   roleLabel: string;
   signInPath?: string;
+  signInLabel?: string;
   notificationPath?: string;
   publicWebsiteHref?: string;
   publicWebsiteExternal?: boolean;
@@ -55,6 +56,7 @@ export function PortalLayout({
   navItems,
   roleLabel,
   signInPath = "/portal",
+  signInLabel = "Sign In / Register",
   notificationPath = "/notifications",
   publicWebsiteHref = "/",
   publicWebsiteExternal = false,
@@ -180,7 +182,7 @@ export function PortalLayout({
               className="flex items-center justify-center gap-2 rounded-lg border border-orange-500/50 bg-orange-500/15 px-3 py-2 text-xs font-medium text-orange-200 hover:bg-orange-500/25 hover:text-white"
             >
               <LogIn className="h-3.5 w-3.5 shrink-0" />
-              {!sidebarCollapsed && <span>Sign In / Register</span>}
+              {!sidebarCollapsed && <span>{signInLabel}</span>}
             </Link>
           )}
           {publicWebsiteExternal ? (
@@ -264,7 +266,7 @@ export function PortalLayout({
                   className="flex items-center justify-center gap-2 rounded-lg border border-orange-500/50 bg-orange-500/15 px-3 py-2 text-xs font-medium text-orange-200"
                 >
                   <LogIn className="h-3.5 w-3.5" />
-                  <span>Sign In / Register</span>
+                  <span>{signInLabel}</span>
                 </Link>
               )}
             </div>
@@ -383,7 +385,7 @@ export function PortalLayout({
                   </DropdownMenuItem>
                 ) : (
                   <DropdownMenuItem asChild>
-                    <Link to={signInPath}>Sign In / Register</Link>
+                    <Link to={signInPath}>{signInLabel}</Link>
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuItem asChild>

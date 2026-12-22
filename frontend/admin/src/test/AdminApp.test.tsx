@@ -98,4 +98,20 @@ describe("Sree Selvan Industries Admin Application", () => {
     renderApp("/dashboard");
     expect(screen.getByRole("heading", { name: /Admin Login/i })).toBeInTheDocument();
   });
+
+  it("opens Staff & Owner Sign In without self-registration or owner setup", async () => {
+    const user = userEvent.setup();
+    renderApp("/");
+    await user.type(screen.getByLabelText(/Username/i), "admin@123");
+    await user.type(screen.getByLabelText(/^Password$/i), "admin@123");
+    await user.click(screen.getByRole("button", { name: /^LOGIN$/i }));
+
+    const signInLink = await screen.findByRole("link", { name: /Staff Sign In/i });
+    expect(screen.queryByRole("link", { name: /Register/i })).not.toBeInTheDocument();
+    await user.click(signInLink);
+
+    expect(await screen.findByRole("heading", { name: /Staff & Owner Sign In/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Email or Mobile Number/i)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/Owner Setup|Create Owner Account/i);
+  });
 });

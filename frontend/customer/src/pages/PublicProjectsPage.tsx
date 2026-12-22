@@ -42,7 +42,7 @@ export function PublicProjectsPage() {
               Contractor Portal
             </Button>
           </Link>
-          <Link to="/enquiry" className="w-full sm:w-auto">
+          <Link to="/ai-quotation" className="w-full sm:w-auto">
             <Button className="w-full sm:w-auto">
               Start a Project
               <ArrowRight className="ml-1.5 h-4 w-4" />
@@ -86,7 +86,7 @@ export function PublicProjectsPage() {
               Projects marked as <strong>COMPLETED</strong> in the Projects workspace appear here automatically.
             </p>
             <div className="pt-2">
-              <Link to="/enquiry">
+              <Link to="/ai-quotation">
                 <Button size="sm">Submit Project Enquiry</Button>
               </Link>
             </div>

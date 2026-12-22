@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { AlertCircle, CheckCircle2, KeyRound, ShieldCheck, UserPlus } from "lucide-react";
+import { AlertCircle, CheckCircle2, KeyRound, UserPlus } from "lucide-react";
 import { authApi } from "@shared/api/phase2Api";
 import { useAuth } from "@shared/contexts/AuthContext";
 import { Badge } from "@shared/components/ui/badge";
@@ -18,20 +18,12 @@ export function AuthFlowPage({ mode }: { mode: "login" | "register" }) {
   const navigate = useNavigate();
   const { applyAuthSession, refreshProfile } = useAuth();
 
-  const [ownerBootstrapped, setOwnerBootstrapped] = useState<boolean>(true);
-  const [showBootstrapForm, setShowBootstrapForm] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   // Login state
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
-
-  // Bootstrap Owner state
-  const [ownerName, setOwnerName] = useState("");
-  const [ownerPhone, setOwnerPhone] = useState("");
-  const [ownerEmail, setOwnerEmail] = useState("");
-  const [ownerPassword, setOwnerPassword] = useState("");
 
   // Registration state
   const [customerType, setCustomerType] = useState<"INDIVIDUAL" | "BUSINESS">("INDIVIDUAL");
@@ -51,20 +43,6 @@ export function AuthFlowPage({ mode }: { mode: "login" | "register" }) {
   const [otpCode, setOtpCode] = useState("");
   const [linkSuccessMessage, setLinkSuccessMessage] = useState<string | null>(null);
 
-  useEffect(() => {
-    authApi
-      .bootstrapStatus()
-      .then((res) => {
-        setOwnerBootstrapped(res.ownerBootstrapped);
-        if (!res.ownerBootstrapped && mode === "login") {
-          setShowBootstrapForm(true);
-        }
-      })
-      .catch(() => {
-        // Ignore if backend is offline
-      });
-  }, [mode]);
-
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -79,26 +57,6 @@ export function AuthFlowPage({ mode }: { mode: "login" | "register" }) {
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleBootstrapOwner = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setSubmitting(true);
-    try {
-      const auth = await authApi.bootstrapOwner({
-        fullName: ownerName,
-        phone: ownerPhone,
-        email: ownerEmail,
-        password: ownerPassword,
-      });
-      applyAuthSession(auth);
-      navigate("/customer/dashboard");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Owner bootstrap failed");
     } finally {
       setSubmitting(false);
     }
@@ -258,29 +216,11 @@ export function AuthFlowPage({ mode }: { mode: "login" | "register" }) {
         <CardHeader>
           <div className="flex items-center justify-between gap-2">
             <Badge variant="neutral">
-              {showBootstrapForm
-                ? "Initial Owner Setup"
-                : mode === "login"
-                  ? "Portal Sign In"
-                  : "Customer Registration"}
+              {mode === "login" ? "Portal Sign In" : "Customer Registration"}
             </Badge>
-            {!ownerBootstrapped && mode === "login" && (
-              <button
-                type="button"
-                onClick={() => setShowBootstrapForm((v) => !v)}
-                className="text-xs font-medium text-[#2563EB] hover:underline"
-              >
-                {showBootstrapForm ? "Back to Login" : "First-time Owner Setup"}
-              </button>
-            )}
           </div>
           <CardTitle className="mt-2 flex items-center gap-2 text-xl">
-            {showBootstrapForm ? (
-              <>
-                <ShieldCheck className="h-5 w-5 text-[#2563EB]" />
-                Bootstrap Sree Selvan Industries Owner
-              </>
-            ) : mode === "login" ? (
+            {mode === "login" ? (
               <>
                 <KeyRound className="h-5 w-5 text-[#2563EB]" />
                 Sign In to Your Account
@@ -293,11 +233,9 @@ export function AuthFlowPage({ mode }: { mode: "login" | "register" }) {
             )}
           </CardTitle>
           <CardDescription>
-            {showBootstrapForm
-              ? "No Owner account exists yet. Create the primary Owner account to manage staff, inventory, and quotations."
-              : mode === "login"
-                ? "Sign in with your registered email or 10-digit mobile number."
-                : "Register as an individual homeowner or B2B contractor / civil engineer."}
+            {mode === "login"
+              ? "Sign in with your registered email or 10-digit mobile number."
+              : "Register as an individual homeowner or contractor / civil engineer."}
           </CardDescription>
         </CardHeader>
 
@@ -309,44 +247,7 @@ export function AuthFlowPage({ mode }: { mode: "login" | "register" }) {
             </div>
           )}
 
-          {showBootstrapForm ? (
-            <form onSubmit={handleBootstrapOwner} className="space-y-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="ownerName">Owner Full Name</Label>
-                <Input id="ownerName" value={ownerName} onChange={(e) => setOwnerName(e.target.value)} required />
-              </div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="ownerPhone">Mobile Number</Label>
-                  <Input id="ownerPhone" value={ownerPhone} onChange={(e) => setOwnerPhone(e.target.value)} required />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="ownerEmail">Email Address</Label>
-                  <Input
-                    id="ownerEmail"
-                    type="email"
-                    value={ownerEmail}
-                    onChange={(e) => setOwnerEmail(e.target.value)}
-                    required
-                  />
-                </div>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="ownerPassword">Password (min 8 chars)</Label>
-                <Input
-                  id="ownerPassword"
-                  type="password"
-                  value={ownerPassword}
-                  onChange={(e) => setOwnerPassword(e.target.value)}
-                  minLength={8}
-                  required
-                />
-              </div>
-              <Button type="submit" disabled={submitting} className="w-full">
-                {submitting ? "Creating Owner Account..." : "Create Owner Account"}
-              </Button>
-            </form>
-          ) : mode === "login" ? (
+          {mode === "login" ? (
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-1.5">
                 <Label htmlFor="identifier">Email or Mobile Number</Label>

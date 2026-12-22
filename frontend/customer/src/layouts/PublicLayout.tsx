@@ -1,59 +1,17 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { ChevronDown, LayoutDashboard, LogOut, MapPin, Menu, ShieldCheck, Users, X } from "lucide-react";
-import weldButtonBg from "@/assets/weld-button-bg.jpg";
 import { BrandLogo } from "@shared/components/common/BrandLogo";
 import { Button } from "@shared/components/ui/button";
 import { useAuth } from "@shared/contexts/AuthContext";
 import { PUBLIC_NAV_LINKS } from "@/routes/navigation";
 import { cn } from "@shared/utils/cn";
 
-const WELD_ACTION_PILL_CLASS =
-  "group/navbtn relative overflow-hidden rounded-full whitespace-nowrap transition-all duration-700 ease-out hover:-translate-y-0.5 hover:scale-[1.06] hover:bg-transparent hover:text-white hover:shadow-[0_6px_20px_-2px_rgba(249,115,22,0.55)] active:scale-[0.97]";
+const ACTION_PILL_CLASS =
+  "rounded-full whitespace-nowrap transition-colors duration-200 hover:bg-[#F97316] hover:text-white hover:border-[#F97316]";
 
-const WELD_ACTIVE_PILL_CLASS =
-  "bg-transparent text-white font-semibold shadow-[0_6px_20px_-2px_rgba(249,115,22,0.55)]";
-
-const WELD_LABEL_CLASS =
-  "relative z-20 inline-flex items-center gap-1.5 transition-colors duration-500 group-hover/navbtn:text-white group-hover/navbtn:drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]";
-
-const WELD_ACTIVE_LABEL_CLASS = "text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]";
-
-/** Slowly reveals or sustains the welded-steel spark pill background on hover and active route match. */
-function WeldHoverLayer({
-  active = false,
-  roundedClass = "rounded-full",
-}: {
-  active?: boolean;
-  roundedClass?: string;
-}) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "pointer-events-none absolute inset-0 z-10 overflow-hidden transition-opacity ease-in-out",
-        active ? "opacity-100" : "opacity-0 group-hover/navbtn:opacity-100",
-        roundedClass
-      )}
-      style={{ transitionDuration: "850ms" }}
-    >
-      <span
-        className={cn(
-          "absolute inset-0 bg-center transition-transform ease-out",
-          active ? "scale-100" : "scale-110 group-hover/navbtn:scale-100"
-        )}
-        style={{
-          backgroundImage: `url(${weldButtonBg})`,
-          backgroundSize: "100% 100%",
-          transitionDuration: "950ms",
-        }}
-      />
-      <span className="absolute inset-0 bg-gradient-to-r from-black/35 via-black/45 to-black/25" />
-      <span className={cn("absolute inset-0 ring-1 ring-inset ring-orange-400/85", roundedClass)} />
-      <span className="absolute inset-y-0 left-0 w-1/2 -translate-x-[150%] -skew-x-12 bg-gradient-to-r from-transparent via-orange-300/30 to-transparent transition-transform duration-1000 ease-in-out group-hover/navbtn:translate-x-[280%]" />
-    </span>
-  );
-}
+const ACTIVE_PILL_CLASS =
+  "bg-[#F97316] text-white font-semibold shadow-sm hover:bg-[#EA580C] hover:text-white hover:border-[#EA580C] border-[#F97316]";
 
 export function PublicLayout() {
   const { pathname } = useLocation();
@@ -228,19 +186,14 @@ export function PublicLayout() {
                 end={item.to === "/"}
                 className={({ isActive }) =>
                   cn(
-                    "group/navbtn relative inline-flex items-center overflow-hidden whitespace-nowrap rounded-full px-2 min-[1260px]:px-2.5 min-[1440px]:px-3.5 py-1.5 text-[11.5px] min-[1260px]:text-xs min-[1440px]:text-[13px] font-medium transition-all duration-700 ease-out hover:-translate-y-0.5 hover:scale-[1.06] hover:shadow-[0_6px_20px_-2px_rgba(249,115,22,0.55)] active:scale-[0.97]",
-                    isActive ? WELD_ACTIVE_PILL_CLASS : "text-[#475569] hover:text-white"
+                    "inline-flex items-center whitespace-nowrap rounded-full px-2 min-[1260px]:px-2.5 min-[1440px]:px-3.5 py-1.5 text-[11.5px] min-[1260px]:text-xs min-[1440px]:text-[13px] font-medium transition-colors duration-200",
+                    isActive
+                      ? ACTIVE_PILL_CLASS
+                      : "text-[#475569] hover:bg-[#F97316] hover:text-white"
                   )
                 }
               >
-                {({ isActive }) => (
-                  <>
-                    <WeldHoverLayer active={isActive} />
-                    <span className={cn(WELD_LABEL_CLASS, isActive && WELD_ACTIVE_LABEL_CLASS)}>
-                      {item.label}
-                    </span>
-                  </>
-                )}
+                {item.label}
               </NavLink>
             ))}
           </nav>
@@ -258,16 +211,15 @@ export function PublicLayout() {
                 variant="outline"
                 size="sm"
                 className={cn(
-                  WELD_ACTION_PILL_CLASS,
-                  "border-slate-200/90 bg-white/85 px-2.5 min-[1440px]:px-3 text-[11.5px] min-[1260px]:text-xs min-[1440px]:text-[13px] hover:border-orange-400/90",
-                  isDashboardActive && cn(WELD_ACTIVE_PILL_CLASS, "border-orange-400/90")
+                  ACTION_PILL_CLASS,
+                  "border-slate-200/90 bg-white/85 px-2.5 min-[1440px]:px-3 text-[11.5px] min-[1260px]:text-xs min-[1440px]:text-[13px]",
+                  isDashboardActive && ACTIVE_PILL_CLASS
                 )}
                 aria-expanded={dashboardMenuOpen}
                 aria-haspopup="menu"
                 onClick={() => setDashboardMenuOpen((prev) => !prev)}
               >
-                <WeldHoverLayer active={isDashboardActive} />
-                <span className={cn(WELD_LABEL_CLASS, isDashboardActive && WELD_ACTIVE_LABEL_CLASS)}>
+                <span className="inline-flex items-center gap-1.5">
                   <LayoutDashboard className="h-3.5 w-3.5" />
                   Dashboard
                   <ChevronDown className="h-3.5 w-3.5 opacity-70" />
@@ -306,12 +258,11 @@ export function PublicLayout() {
                 size="sm"
                 onClick={() => void logout()}
                 className={cn(
-                  WELD_ACTION_PILL_CLASS,
+                  ACTION_PILL_CLASS,
                   "px-2 min-[1260px]:px-2.5 min-[1440px]:px-3.5 text-[11.5px] min-[1260px]:text-xs min-[1440px]:text-[13px]"
                 )}
               >
-                <WeldHoverLayer />
-                <span className={WELD_LABEL_CLASS}>
+                <span className="inline-flex items-center gap-1.5">
                   <LogOut className="h-3.5 w-3.5" />
                   Sign Out
                 </span>
@@ -321,18 +272,13 @@ export function PublicLayout() {
                 variant="ghost"
                 size="sm"
                 className={cn(
-                  WELD_ACTION_PILL_CLASS,
+                  ACTION_PILL_CLASS,
                   "px-2 min-[1260px]:px-2.5 min-[1440px]:px-3.5 text-[11.5px] min-[1260px]:text-xs min-[1440px]:text-[13px]",
-                  isSignInActive && WELD_ACTIVE_PILL_CLASS
+                  isSignInActive && ACTIVE_PILL_CLASS
                 )}
                 asChild
               >
-                <Link to="/login">
-                  <WeldHoverLayer active={isSignInActive} />
-                  <span className={cn(WELD_LABEL_CLASS, isSignInActive && WELD_ACTIVE_LABEL_CLASS)}>
-                    Sign In
-                  </span>
-                </Link>
+                <Link to="/login">Sign In</Link>
               </Button>
             )}
             <Button
@@ -385,19 +331,14 @@ export function PublicLayout() {
                   onClick={() => setMobileOpen(false)}
                   className={({ isActive }) =>
                     cn(
-                      "group/navbtn relative overflow-hidden rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors duration-500",
-                      isActive ? WELD_ACTIVE_PILL_CLASS : "text-[#475569] hover:text-white"
+                      "rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors duration-200",
+                      isActive
+                        ? "bg-[#F97316] font-semibold text-white shadow-sm hover:bg-[#EA580C]"
+                        : "text-[#475569] hover:bg-[#F97316] hover:text-white"
                     )
                   }
                 >
-                  {({ isActive }) => (
-                    <>
-                      <WeldHoverLayer active={isActive} roundedClass="rounded-xl" />
-                      <span className={cn(WELD_LABEL_CLASS, isActive && WELD_ACTIVE_LABEL_CLASS)}>
-                        {item.label}
-                      </span>
-                    </>
-                  )}
+                  {item.label}
                 </NavLink>
               ))}
               <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-200/80 pt-3">
@@ -410,10 +351,9 @@ export function PublicLayout() {
                       setMobileOpen(false);
                       void logout();
                     }}
-                    className={cn(WELD_ACTION_PILL_CLASS, "h-10")}
+                    className={cn(ACTION_PILL_CLASS, "h-10")}
                   >
-                    <WeldHoverLayer />
-                    <span className={WELD_LABEL_CLASS}>
+                    <span className="inline-flex items-center gap-1.5">
                       <LogOut className="h-3.5 w-3.5" />
                       Sign Out
                     </span>
@@ -422,28 +362,22 @@ export function PublicLayout() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className={cn(WELD_ACTION_PILL_CLASS, "h-10", isSignInActive && WELD_ACTIVE_PILL_CLASS)}
+                    className={cn(ACTION_PILL_CLASS, "h-10", isSignInActive && ACTIVE_PILL_CLASS)}
                     asChild
                   >
                     <Link to="/login" onClick={() => setMobileOpen(false)}>
-                      <WeldHoverLayer active={isSignInActive} />
-                      <span className={cn(WELD_LABEL_CLASS, isSignInActive && WELD_ACTIVE_LABEL_CLASS)}>
-                        Sign In
-                      </span>
+                      Sign In
                     </Link>
                   </Button>
                 )}
                 <Button
                   variant="outline"
                   size="sm"
-                  className={cn(WELD_ACTION_PILL_CLASS, "h-10", isPortalActive && WELD_ACTIVE_PILL_CLASS)}
+                  className={cn(ACTION_PILL_CLASS, "h-10", isPortalActive && ACTIVE_PILL_CLASS)}
                   asChild
                 >
                   <Link to="/portal" onClick={() => setMobileOpen(false)}>
-                    <WeldHoverLayer active={isPortalActive} />
-                    <span className={cn(WELD_LABEL_CLASS, isPortalActive && WELD_ACTIVE_LABEL_CLASS)}>
-                      Customer Portal
-                    </span>
+                    Customer Portal
                   </Link>
                 </Button>
                 <Button size="sm" className="h-10 rounded-full" asChild>
@@ -502,8 +436,8 @@ export function PublicLayout() {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/enquiry" className="hover:text-[#F97316]">
-                    Custom Fabrication Enquiry
+                  <Link to="/ai-quotation" className="hover:text-[#F97316]">
+                    AI Quotation
                   </Link>
                 </li>
               </ul>

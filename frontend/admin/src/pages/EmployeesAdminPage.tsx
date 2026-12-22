@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Search, UserCog } from "lucide-react";
 import { employeesApi, usersApi } from "@shared/api/phase2Api";
+import { useAuth } from "@shared/contexts/AuthContext";
 import { PageHeader } from "@shared/components/dashboard/PageHeader";
 import { Badge } from "@shared/components/ui/badge";
 import { Button } from "@shared/components/ui/button";
@@ -13,6 +14,8 @@ import type { EmployeeSummary } from "@shared/types/api";
 const STAFF_ROLES = ["ADMIN", "MANAGER", "PRODUCTION_SUPERVISOR", "ACCOUNTANT", "STOREKEEPER", "EMPLOYEE"];
 
 export function EmployeesAdminPage() {
+  const { user } = useAuth();
+  const isOwner = Boolean(user?.roles?.includes("OWNER"));
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [showCreate, setShowCreate] = useState(false);
@@ -71,14 +74,24 @@ export function EmployeesAdminPage() {
         title="Employees & Staff Provisioning"
         description="Manage workshop fabricators, welders, supervisors, access roles, and daily availability."
         actions={
-          <Button onClick={() => setShowCreate((v) => !v)} size="sm">
-            <Plus className="mr-1.5 h-4 w-4" />
-            {showCreate ? "Close Form" : "Provision Staff"}
-          </Button>
+          isOwner ? (
+            <Button onClick={() => setShowCreate((v) => !v)} size="sm">
+              <Plus className="mr-1.5 h-4 w-4" />
+              {showCreate ? "Close Form" : "Provision Staff"}
+            </Button>
+          ) : undefined
         }
       />
 
-      {showCreate && (
+      {!isOwner && (
+        <Card className="border-amber-200 bg-amber-50/70">
+          <CardContent className="p-4 text-xs text-amber-950">
+            Only the <strong>Owner</strong> can create staff login IDs, assign roles, or issue passwords. Sign in with the Owner account to provision staff.
+          </CardContent>
+        </Card>
+      )}
+
+      {isOwner && showCreate && (
         <Card className="border-[#E2E8F0]">
           <CardHeader>
             <CardTitle className="text-base">Provision Internal Staff &amp; Employee Profile</CardTitle>

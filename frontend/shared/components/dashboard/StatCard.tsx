@@ -26,28 +26,30 @@ export function StatCard({
   tone = "default",
 }: StatCardProps) {
   return (
-    <Card className="transition-shadow hover:shadow-elevated">
-      <CardContent className="p-5">
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#475569]">
-              {title}
-            </p>
-            <p className="mt-2 font-display text-2xl font-extrabold text-[#171717] tabular-nums">
-              {value}
-            </p>
-            {subtitle && (
-              <p className="mt-1 text-xs text-[#475569] truncate">{subtitle}</p>
-            )}
-          </div>
+    <Card className="h-full overflow-hidden transition-shadow hover:shadow-elevated">
+      <CardContent className="flex h-full flex-col justify-between p-5 pt-5 sm:p-5 sm:pt-5">
+        <div className="flex items-center justify-between gap-3">
+          <p className="min-w-0 text-xs font-semibold uppercase tracking-wider text-[#475569]">
+            {title}
+          </p>
           <div
             className={cn(
-              "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg",
+              "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
               TONE_CLASSES[tone]
             )}
           >
-            <Icon className="h-5 w-5" />
+            <Icon className="h-4 w-4" />
           </div>
+        </div>
+        <div className="mt-3 min-w-0">
+          <p className="break-words font-display text-xl font-extrabold leading-tight tracking-tight text-[#171717] tabular-nums sm:text-[22px]">
+            {value}
+          </p>
+          {subtitle && (
+            <p className="mt-1.5 text-xs leading-snug text-[#475569]">
+              {subtitle}
+            </p>
+          )}
         </div>
       </CardContent>
     </Card>

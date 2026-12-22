@@ -67,8 +67,8 @@ public class UserController {
     }
 
     @PostMapping("/staff")
-    @PreAuthorize("hasAnyRole('OWNER','ADMIN')")
-    @Operation(summary = "Provision a new internal staff account with roles and optional employee profile")
+    @PreAuthorize("hasRole('OWNER')")
+    @Operation(summary = "Provision a new internal staff account (Owner only)")
     public ResponseEntity<ApiResponse<UserSummaryResponse>> createStaffUser(
             @Valid @RequestBody CreateStaffUserRequest request
     ) {
@@ -78,8 +78,8 @@ public class UserController {
     }
 
     @PutMapping("/{id}/roles")
-    @PreAuthorize("hasAnyRole('OWNER','ADMIN')")
-    @Operation(summary = "Replace roles assigned to a user")
+    @PreAuthorize("hasRole('OWNER')")
+    @Operation(summary = "Replace roles assigned to a user (Owner only)")
     public ResponseEntity<ApiResponse<UserSummaryResponse>> updateUserRoles(
             @PathVariable UUID id,
             @Valid @RequestBody UpdateUserRolesRequest request
@@ -91,8 +91,8 @@ public class UserController {
     }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasAnyRole('OWNER','ADMIN')")
-    @Operation(summary = "Update user active flag and status")
+    @PreAuthorize("hasRole('OWNER')")
+    @Operation(summary = "Update user active flag and status (Owner only)")
     public ResponseEntity<ApiResponse<UserSummaryResponse>> updateUserStatus(
             @PathVariable UUID id,
             @Valid @RequestBody UpdateUserStatusRequest request

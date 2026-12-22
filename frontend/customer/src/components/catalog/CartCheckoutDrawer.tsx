@@ -5,6 +5,7 @@ import {
   Banknote,
   CheckCircle2,
   CreditCard,
+  Loader2,
   Minus,
   Plus,
   Printer,
@@ -113,6 +114,7 @@ export function CartCheckoutDrawer() {
   const [receipt, setReceipt] = useState<CartCheckoutResponse | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const lastHandledActionTsRef = useRef<number>(0);
+  const drawerBodyRef = useRef<HTMLDivElement>(null);
 
   // Inline auth fields when user is not signed in yet
   const [authTab, setAuthTab] = useState<"register" | "login">("register");
@@ -189,6 +191,12 @@ export function CartCheckoutDrawer() {
     }
   }, [items.length, receipt]);
 
+  useEffect(() => {
+    if (receipt && drawerBodyRef.current) {
+      drawerBodyRef.current.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [receipt]);
+
   const { mutate: executeCheckout, isPending: isCheckoutPending } = checkoutMut;
 
   useEffect(() => {
@@ -230,7 +238,18 @@ export function CartCheckoutDrawer() {
       applyAuthSession(authRes);
       await checkoutMut.mutateAsync({ way: paymentWay });
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Authentication or checkout failed.");
+      const msg = err instanceof Error ? err.message : "Authentication or checkout failed.";
+      if (authTab === "register" && /already registered/i.test(msg)) {
+        setLoginId((prev) => prev || regPhone.trim() || regEmail.trim());
+        setAuthTab("login");
+        setErrorMsg(
+          `This mobile number or email is already registered. Please enter your password and click "${
+            paymentWay === "COD" ? "Sign In & Place COD Order" : "Sign In & Pay Online"
+          }".`
+        );
+      } else {
+        setErrorMsg(msg);
+      }
     } finally {
       setAuthBusy(false);
     }
@@ -282,7 +301,7 @@ export function CartCheckoutDrawer() {
               </button>
             </div>
 
-            <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain p-4 sm:p-5">
+            <div ref={drawerBodyRef} className="flex-1 space-y-5 overflow-y-auto overscroll-contain p-4 sm:p-5">
               {checkoutMut.isPending && (
                 <div className="rounded-lg border border-orange-200 bg-orange-50 px-3.5 py-2.5 text-xs font-medium text-orange-900">
                   Booking {paymentWay === "COD" ? "Cash on Delivery" : "Online"} order and updating Orders, Production, Invoices, Payments &amp; Deliveries...
@@ -636,13 +655,24 @@ export function CartCheckoutDrawer() {
                   {/* Checkout Auth / Submit */}
                   {user ? (
                     <div className="space-y-2">
+                      {errorMsg && (
+                        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800" role="alert">
+                          {errorMsg}
+                        </div>
+                      )}
                       <Button
                         size="lg"
                         className="h-auto min-h-[44px] w-full gap-2 whitespace-normal bg-[#F97316] py-2.5 text-center leading-snug hover:bg-[#EA580C]"
                         disabled={checkoutMut.isPending}
                         onClick={() => checkoutMut.mutate({ way: paymentWay })}
                       >
-                        {paymentWay === "COD" ? <Banknote className="h-4 w-4" /> : <CreditCard className="h-4 w-4" />}
+                        {checkoutMut.isPending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : paymentWay === "COD" ? (
+                          <Banknote className="h-4 w-4" />
+                        ) : (
+                          <CreditCard className="h-4 w-4" />
+                        )}
                         {checkoutMut.isPending
                           ? "Placing Order..."
                           : paymentWay === "COD"
@@ -740,6 +770,7 @@ export function CartCheckoutDrawer() {
                             placeholder="Password (min 8 chars)"
                             value={regPassword}
                             onChange={(e) => setRegPassword(e.target.value)}
+                            minLength={8}
                             required
                             className="bg-white sm:col-span-2"
                           />
@@ -765,13 +796,25 @@ export function CartCheckoutDrawer() {
                         </div>
                       )}
 
+                      {errorMsg && (
+                        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800" role="alert">
+                          {errorMsg}
+                        </div>
+                      )}
+
                       <Button
                         type="submit"
                         size="lg"
                         className="h-auto min-h-[44px] w-full gap-2 whitespace-normal bg-[#F97316] py-2.5 text-center leading-snug hover:bg-[#EA580C]"
                         disabled={authBusy || checkoutMut.isPending}
                       >
-                        {paymentWay === "COD" ? <Banknote className="h-4 w-4" /> : <CreditCard className="h-4 w-4" />}
+                        {authBusy || checkoutMut.isPending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : paymentWay === "COD" ? (
+                          <Banknote className="h-4 w-4" />
+                        ) : (
+                          <CreditCard className="h-4 w-4" />
+                        )}
                         {authBusy || checkoutMut.isPending
                           ? "Placing Order..."
                           : paymentWay === "COD"

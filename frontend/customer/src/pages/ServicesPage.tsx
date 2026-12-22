@@ -77,7 +77,7 @@ export function ServicesPage() {
               Browse Catalog
             </Button>
           </Link>
-          <Link to="/enquiry" className="w-full sm:w-auto">
+          <Link to="/ai-quotation" className="w-full sm:w-auto">
             <Button className="w-full sm:w-auto">
               Request Custom Quote
               <ArrowRight className="ml-1.5 h-4 w-4" />

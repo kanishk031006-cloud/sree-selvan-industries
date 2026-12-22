@@ -125,7 +125,7 @@ export function ProductCatalogPage() {
               <div className="space-y-4 pt-2 border-t border-[#E2E8F0]">
                 <ProductDetailOrderBox product={detailQuery.data.product} />
                 <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-3">
-                  <Link to="/enquiry" className="w-full sm:w-auto">
+                  <Link to="/ai-quotation" className="w-full sm:w-auto">
                     <Button variant="outline" className="w-full sm:w-auto">
                       Request Custom Quotation
                     </Button>

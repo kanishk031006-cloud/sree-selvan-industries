@@ -44,7 +44,7 @@ export function AppRouter() {
           }
         />
         <Route path="/projects" element={<PublicProjectsPage />} />
-        <Route path="/enquiry" element={<AiQuotationEnquiryPage mode="enquiry" />} />
+        <Route path="/enquiry" element={<Navigate to="/ai-quotation" replace />} />
         <Route path="/ai-quotation" element={<AiQuotationEnquiryPage mode="ai" />} />
         <Route
           path="/contact"
@@ -82,7 +82,7 @@ export function AppRouter() {
         <Route path="/customer/profile" element={<CustomerProfilePage />} />
         <Route path="/customer/projects" element={<ProjectsWorkspacePage isCustomerPortal />} />
         <Route path="/customer/products" element={<ProductCatalogPage />} />
-        <Route path="/customer/enquiry" element={<AiQuotationEnquiryPage mode="enquiry" />} />
+        <Route path="/customer/enquiry" element={<Navigate to="/customer/ai-quotation" replace />} />
         <Route path="/customer/ai-quotation" element={<AiQuotationEnquiryPage mode="ai" />} />
         <Route path="/customer/quotations" element={<CustomerQuotationsPage />} />
         <Route path="/customer/orders" element={<CustomerOrdersPage />} />

@@ -14,6 +14,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { deliveriesApi, invoicesApi, notificationsApi, ordersApi, paymentsApi, productionApi, quotationsApi } from "@shared/api/erpApi";
+import { PriceDisclaimer } from "@shared/components/common/PriceDisclaimer";
 import { StatusBadge } from "@shared/components/common/StatusBadge";
 import { PageHeader } from "@shared/components/dashboard/PageHeader";
 import { StatCard } from "@shared/components/dashboard/StatCard";
@@ -192,6 +193,7 @@ export function CustomerQuotationsPage() {
         title="My Quotations"
         description="Inspect itemized MS/SS pricing, GST totals, and accept or request revisions directly."
       />
+      <PriceDisclaimer />
       <CustomerAuthBanner error={quotesQuery.error} />
       {(quotesQuery.data ?? []).length === 0 ? (
         <Card className="border-[#E2E8F0]">

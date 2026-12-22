@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Bot, Calculator, CheckCircle2, Loader2, RotateCcw, Send, Sparkles } from "lucide-react";
 import { phase4Api, type AiEnquiryThread, type QuoteCalculationResult } from "@shared/api/phase4Api";
 import { CATEGORY_PRICING_BASIS } from "@shared/components/common/CategoryPricingBasis";
+import { PriceDisclaimer } from "@shared/components/common/PriceDisclaimer";
 import { useAuth } from "@shared/contexts/AuthContext";
 import { Badge } from "@shared/components/ui/badge";
 import { Button } from "@shared/components/ui/button";
@@ -769,6 +770,7 @@ export function AiQuotationEnquiryPage({ mode = "ai" }: { mode?: "ai" | "enquiry
             </Card>
           </div>
         )}
+        <PriceDisclaimer variant="dark" />
       </div>
     </div>
   );

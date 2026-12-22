@@ -60,11 +60,12 @@ describe("Sree Selvan Industries Customer Application", () => {
     await user.click(dashboardBtn);
     expect(screen.getByRole("menuitem", { name: /Customer Portal/i })).toBeInTheDocument();
     expect(screen.queryByRole("menuitem", { name: /Admin Portal/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^Enquiry$/i })).not.toBeInTheDocument();
   });
 
-  it("validates custom enquiry form on /enquiry", async () => {
+  it("validates custom enquiry form on /ai-quotation", async () => {
     const user = userEvent.setup();
-    renderApp("/enquiry");
+    renderApp("/ai-quotation");
 
     const submitBtn = screen.getByRole("button", {
       name: /Ask AI Agent & Calculate Cost|Validate Specifications/i,

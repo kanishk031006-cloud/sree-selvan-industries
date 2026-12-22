@@ -290,7 +290,7 @@ export function HomePage() {
                   {category.pricingMode}
                 </span>
                 <Link
-                  to="/enquiry"
+                  to="/ai-quotation"
                   className="inline-flex min-h-[36px] items-center font-semibold text-[#F97316] transition-colors duration-500 hover:underline group-hover/catcard:text-orange-300"
                 >
                   Enquire &rarr;

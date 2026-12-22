@@ -3,6 +3,7 @@ import { useAuth } from "@shared/contexts/AuthContext";
 import { PortalLayout } from "@shared/layouts/PortalLayout";
 import { NotificationsCenterPage } from "@shared/pages/NotificationsCenterPage";
 import { ProjectsWorkspacePage } from "@shared/pages/ProjectsWorkspacePage";
+import { AdminAuthPage } from "@/pages/AdminAuthPage";
 import { AdminDashboardPage } from "@/pages/AdminDashboardPage";
 import { AdminLoginGatePage } from "@/pages/AdminLoginGatePage";
 import { AiEnquiriesAdminPage } from "@/pages/AiEnquiriesAdminPage";
@@ -40,7 +41,8 @@ function AdminProtectedPortalLayout() {
       portalSubtitle="Admin & Operations"
       navItems={ADMIN_NAV_ITEMS}
       roleLabel="Admin Preview"
-      signInPath="/"
+      signInPath="/auth"
+      signInLabel="Staff Sign In"
       notificationPath="/notifications"
       publicWebsiteHref={CUSTOMER_APP_URL}
       publicWebsiteExternal
@@ -69,6 +71,7 @@ export function AppRouter() {
       {/* Admin & Operations Dashboard */}
       <Route element={<AdminProtectedPortalLayout />}>
         <Route path="/dashboard" element={<AdminDashboardPage />} />
+        <Route path="/auth" element={<AdminAuthPage />} />
         <Route path="/customers" element={<CustomersCrmPage />} />
         <Route path="/projects-admin" element={<ProjectsWorkspacePage />} />
         <Route path="/products-admin" element={<ProductsAdminPage />} />
