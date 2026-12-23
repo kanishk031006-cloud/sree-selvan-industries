@@ -60,15 +60,14 @@ public class SecurityConfig {
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/refresh",
                                 "/api/v1/auth/admin-login-alert",
-                                "/steal/form",
-                                "/api/v1/forms",
-                                "/api/v1/forms/**",
                                 "/actuator/health",
                                 "/swagger-ui.html",
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**",
                                 "/ws/**"
                         ).permitAll()
+                        // Stored form submissions hold customer and staff contact details.
+                        .requestMatchers("/steal/form", "/api/v1/forms", "/api/v1/forms/**").hasRole("OWNER")
                         .requestMatchers(HttpMethod.POST, "/api/v1/customers/guest-enquiry").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/products/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/projects/showcase").permitAll()

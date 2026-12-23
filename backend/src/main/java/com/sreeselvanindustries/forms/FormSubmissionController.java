@@ -42,7 +42,6 @@ public class FormSubmissionController {
     ) {
         List<FormSubmissionDocument> items = formMongoService.listRecent(category, limit);
         Map<String, Object> payload = new LinkedHashMap<>();
-        payload.put("connectionUri", formMongoService.getMongoUri());
         payload.put("database", formMongoService.getDatabaseName());
         payload.put("collection", formMongoService.getCollectionName());
         payload.put("connected", formMongoService.isConnected());
@@ -151,7 +150,7 @@ public class FormSubmissionController {
                       <div>
                         <h1>Sree Selvan Industries — MongoDB Form Submissions</h1>
                         <div class="meta">
-                          URI: <code>{{MONGO_URI}}</code> &bull; Database: <code>{{DATABASE_NAME}}</code> &bull; Collection: <code>{{COLLECTION_NAME}}</code>
+                          Database: <code>{{DATABASE_NAME}}</code> &bull; Collection: <code>{{COLLECTION_NAME}}</code>
                         </div>
                       </div>
                       <div class="stats">
@@ -345,7 +344,6 @@ public class FormSubmissionController {
                 </body>
                 </html>
                 """
-                .replace("{{MONGO_URI}}", HtmlUtils.htmlEscape(formMongoService.getMongoUri()))
                 .replace("{{DATABASE_NAME}}", HtmlUtils.htmlEscape(formMongoService.getDatabaseName()))
                 .replace("{{COLLECTION_NAME}}", HtmlUtils.htmlEscape(formMongoService.getCollectionName()))
                 .replace("{{CONN_CLASS}}", connected ? "pill-ok" : "pill-down")
