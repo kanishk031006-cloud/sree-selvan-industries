@@ -3,6 +3,7 @@ import { useAuth } from "@shared/contexts/AuthContext";
 import { PortalLayout } from "@shared/layouts/PortalLayout";
 import { NotificationsCenterPage } from "@shared/pages/NotificationsCenterPage";
 import { ProjectsWorkspacePage } from "@shared/pages/ProjectsWorkspacePage";
+import { AddOfflineProjectPage } from "@/pages/AddOfflineProjectPage";
 import { AdminAuthPage } from "@/pages/AdminAuthPage";
 import { AdminDashboardPage } from "@/pages/AdminDashboardPage";
 import { AdminLoginGatePage } from "@/pages/AdminLoginGatePage";
@@ -73,7 +74,16 @@ export function AppRouter() {
         <Route path="/dashboard" element={<AdminDashboardPage />} />
         <Route path="/auth" element={<AdminAuthPage />} />
         <Route path="/customers" element={<CustomersCrmPage />} />
-        <Route path="/projects-admin" element={<ProjectsWorkspacePage />} />
+        <Route
+          path="/projects-admin"
+          element={
+            <ProjectsWorkspacePage
+              addProjectPath="/projects-admin/new"
+              allowStatusEdit
+            />
+          }
+        />
+        <Route path="/projects-admin/new" element={<AddOfflineProjectPage />} />
         <Route path="/products-admin" element={<ProductsAdminPage />} />
         <Route path="/materials" element={<MaterialsInventoryPage />} />
         <Route path="/inventory" element={<MaterialsInventoryPage />} />

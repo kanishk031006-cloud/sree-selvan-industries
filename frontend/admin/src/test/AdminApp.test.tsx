@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
+import { customersApi, projectsApi } from "@shared/api/phase2Api";
 import { reportsApi } from "@shared/api/erpApi";
 import { systemApi } from "@shared/api/systemApi";
 import { AuthProvider } from "@shared/contexts/AuthContext";
@@ -113,5 +114,101 @@ describe("Sree Selvan Industries Admin Application", () => {
     expect(await screen.findByRole("heading", { name: /Staff & Owner Sign In/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/Email or Mobile Number/i)).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/Owner Setup|Create Owner Account/i);
+  });
+
+  it("allows admin to manually add an offline project with a new customer", async () => {
+    const user = userEvent.setup();
+    const createCustomerSpy = vi.spyOn(customersApi, "create").mockResolvedValue({
+      id: "cust-offline-1",
+      userId: null,
+      customerCode: "CUS-2026-101",
+      customerType: "INDIVIDUAL",
+      isGuest: false,
+      fullName: "Karthik Sundaram",
+      businessName: null,
+      customerCategory: null,
+      email: null,
+      phone: "9842211223",
+      alternatePhone: null,
+      gstNumber: null,
+      panNumber: null,
+      hasCustomPricing: false,
+      outstandingBalance: 0,
+      active: true,
+      createdAt: "2026-12-23T14:00:00Z",
+    });
+    const createProjectSpy = vi.spyOn(projectsApi, "create").mockResolvedValue({
+      id: "prj-offline-1",
+      customerId: "cust-offline-1",
+      customerName: "Karthik Sundaram",
+      projectCode: "PRJ-2026-101",
+      projectName: "Perundurai Villa Compound Gate",
+      projectType: "Compound Gate",
+      siteAddressId: null,
+      siteEngineer: "Senthil",
+      sitePhone: "9842211223",
+      expectedStart: "2026-12-24",
+      expectedEnd: "2027-01-10",
+      status: "ACTIVE",
+      notes: "[Offline Source: Walk-in Workshop Visit]\n12x6 ft MS gate",
+      createdAt: "2026-12-23T14:00:01Z",
+    });
+    const updateProjectSpy = vi.spyOn(projectsApi, "update").mockResolvedValue({
+      id: "prj-offline-1",
+      customerId: "cust-offline-1",
+      customerName: "Karthik Sundaram",
+      projectCode: "PRJ-2026-101",
+      projectName: "Perundurai Villa Compound Gate",
+      projectType: "Compound Gate",
+      siteAddressId: null,
+      siteEngineer: "Senthil",
+      sitePhone: "9842211223",
+      expectedStart: "2026-12-24",
+      expectedEnd: "2027-01-10",
+      status: "COMPLETED",
+      notes: "[Offline Source: Walk-in Workshop Visit]\n12x6 ft MS gate",
+      createdAt: "2026-12-23T14:00:01Z",
+    });
+
+    try {
+      renderApp("/");
+      await user.type(screen.getByLabelText(/Username/i), "admin@123");
+      await user.type(screen.getByLabelText(/^Password$/i), "admin@123");
+      await user.click(screen.getByRole("button", { name: /^LOGIN$/i }));
+
+      const addProjectLink = await screen.findByRole("link", { name: /Add Project/i });
+      await user.click(addProjectLink);
+
+      expect(await screen.findByRole("heading", { name: /Add Offline Project/i })).toBeInTheDocument();
+
+      await user.type(screen.getByLabelText(/Customer Name/i), "Karthik Sundaram");
+      await user.type(screen.getByLabelText(/Mobile Number/i), "9842211223");
+      await user.type(screen.getByLabelText(/Project Name/i), "Perundurai Villa Compound Gate");
+      await user.selectOptions(screen.getByLabelText(/Project Category \/ Type/i), "Compound Gate");
+      await user.selectOptions(screen.getByLabelText(/Project Status/i), "COMPLETED");
+      await user.type(screen.getByLabelText(/Site Engineer/i), "Senthil");
+      await user.type(screen.getByLabelText(/Scope, Measurements/i), "12x6 ft MS gate");
+
+      await user.click(screen.getByRole("button", { name: /Save Offline Project/i }));
+
+      expect(await screen.findByText(/Offline Project Saved Successfully/i)).toBeInTheDocument();
+      expect(screen.getByText("PRJ-2026-101")).toBeInTheDocument();
+      expect(createCustomerSpy).toHaveBeenCalledTimes(1);
+      expect(createProjectSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          customerId: "cust-offline-1",
+          projectName: "Perundurai Villa Compound Gate",
+          projectType: "Compound Gate",
+        })
+      );
+      expect(updateProjectSpy).toHaveBeenCalledWith(
+        "prj-offline-1",
+        expect.objectContaining({ status: "COMPLETED" })
+      );
+    } finally {
+      createCustomerSpy.mockRestore();
+      createProjectSpy.mockRestore();
+      updateProjectSpy.mockRestore();
+    }
   });
 });

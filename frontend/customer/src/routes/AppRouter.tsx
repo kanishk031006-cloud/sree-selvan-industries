@@ -19,6 +19,7 @@ import {
 import { CustomerProfilePage } from "@/pages/CustomerProfilePage";
 import { HomePage } from "@/pages/HomePage";
 import { ProductCatalogPage } from "@/pages/ProductCatalogPage";
+import { ProjectRequirementsPage } from "@/pages/ProjectRequirementsPage";
 import { PublicProjectsPage } from "@/pages/PublicProjectsPage";
 import { PublicSectionPage } from "@/pages/PublicSectionPage";
 import { ServicesPage } from "@/pages/ServicesPage";
@@ -33,6 +34,7 @@ export function AppRouter() {
         <Route path="/about" element={<AboutPage />} />
         <Route path="/products" element={<ProductCatalogPage />} />
         <Route path="/products/:id" element={<ProductCatalogPage />} />
+        <Route path="/project-details/:category" element={<ProjectRequirementsPage />} />
         <Route path="/services" element={<ServicesPage />} />
         <Route
           path="/gallery"
@@ -82,6 +84,7 @@ export function AppRouter() {
         <Route path="/customer/profile" element={<CustomerProfilePage />} />
         <Route path="/customer/projects" element={<ProjectsWorkspacePage isCustomerPortal />} />
         <Route path="/customer/products" element={<ProductCatalogPage />} />
+        <Route path="/customer/project-details/:category" element={<ProjectRequirementsPage />} />
         <Route path="/customer/enquiry" element={<Navigate to="/customer/ai-quotation" replace />} />
         <Route path="/customer/ai-quotation" element={<AiQuotationEnquiryPage mode="ai" />} />
         <Route path="/customer/quotations" element={<CustomerQuotationsPage />} />

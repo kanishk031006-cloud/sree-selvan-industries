@@ -7,7 +7,7 @@ import { phase4Api } from "@shared/api/phase4Api";
 import { systemApi } from "@shared/api/systemApi";
 import { AuthProvider } from "@shared/contexts/AuthContext";
 import { PortalUiProvider } from "@shared/contexts/PortalUiContext";
-import { computeCartLine } from "@/contexts/CartContext";
+import { CartProvider, computeCartLine } from "@/contexts/CartContext";
 import { AppRouter } from "@/routes/AppRouter";
 
 function renderApp(initialPath = "/") {
@@ -21,9 +21,11 @@ function renderApp(initialPath = "/") {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <PortalUiProvider>
-          <MemoryRouter initialEntries={[initialPath]}>
-            <AppRouter />
-          </MemoryRouter>
+          <CartProvider>
+            <MemoryRouter initialEntries={[initialPath]}>
+              <AppRouter />
+            </MemoryRouter>
+          </CartProvider>
         </PortalUiProvider>
       </AuthProvider>
     </QueryClientProvider>
@@ -285,5 +287,25 @@ describe("Sree Selvan Industries Customer Application", () => {
     } finally {
       startSpy.mockRestore();
     }
+  });
+
+  it("navigates from Grill and Staircase cards to category project details pages", async () => {
+    const user = userEvent.setup();
+    renderApp("/products");
+
+    const staircaseLink = screen.getByRole("link", { name: /Staircase/i });
+    await user.click(staircaseLink);
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /Staircase Project Details/i })
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/Number of Steps/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("link", { name: /^Grill$/i }));
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /Grill Project Details/i })
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/Est\. Weight \(Kg\)/i)).toBeInTheDocument();
   });
 });

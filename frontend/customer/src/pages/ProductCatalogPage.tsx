@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Search, ShoppingCart } from "lucide-react";
 import { productsApi } from "@shared/api/phase3Api";
@@ -18,6 +18,10 @@ import { Input } from "@shared/components/ui/input";
 
 export function ProductCatalogPage() {
   const { id } = useParams<{ id?: string }>();
+  const { pathname } = useLocation();
+  const projectBasePath = pathname.startsWith("/customer/")
+    ? "/customer/project-details"
+    : "/project-details";
   const { itemCount, totalAmount, setIsOpen } = useCart();
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [catalogView, setCatalogView] = useState<"ALL" | "FINISHED" | "CUSTOM" | "RAW">("ALL");
@@ -183,7 +187,10 @@ export function ProductCatalogPage() {
         <p className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
           Standard Billing Units by Category
         </p>
-        <CategoryPricingBasisGrid compact />
+        <CategoryPricingBasisGrid
+          compact
+          getHref={(item) => `${projectBasePath}/${item.slug}`}
+        />
       </div>
 
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">

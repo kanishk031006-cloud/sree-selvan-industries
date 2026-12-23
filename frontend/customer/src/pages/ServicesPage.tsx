@@ -113,7 +113,9 @@ export function ServicesPage() {
           <CardTitle className="text-base">Standard Pricing Basis by Work Category</CardTitle>
         </CardHeader>
         <CardContent>
-          <CategoryPricingBasisGrid />
+          <CategoryPricingBasisGrid
+            getHref={(item) => `/project-details/${item.slug}`}
+          />
         </CardContent>
       </Card>
 

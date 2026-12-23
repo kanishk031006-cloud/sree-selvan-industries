@@ -194,7 +194,7 @@ export interface ProjectSummary {
   sitePhone: string | null;
   expectedStart: string | null;
   expectedEnd: string | null;
-  status: "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED";
+  status: "PLANNING" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED";
   notes: string | null;
   createdAt: string;
 }

@@ -311,7 +311,9 @@ export function HomePage() {
               Transparent billing basis across workshop &amp; custom orders
             </span>
           </div>
-          <CategoryPricingBasisGrid />
+          <CategoryPricingBasisGrid
+            getHref={(item) => `/project-details/${item.slug}`}
+          />
         </div>
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">

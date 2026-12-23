@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { Bot, Calculator, CheckCircle2, Loader2, RotateCcw, Send, Sparkles } from "lucide-react";
 import { phase4Api, type AiEnquiryThread, type QuoteCalculationResult } from "@shared/api/phase4Api";
 import { CATEGORY_PRICING_BASIS } from "@shared/components/common/CategoryPricingBasis";
@@ -40,12 +41,17 @@ function formatInr(value: number | string | null | undefined): string {
 
 export function AiQuotationEnquiryPage({ mode = "ai" }: { mode?: "ai" | "enquiry" }) {
   const { user } = useAuth();
+  const location = useLocation();
+  const prefillMessage =
+    typeof (location.state as { prefillMessage?: unknown } | null)?.prefillMessage === "string"
+      ? (location.state as { prefillMessage: string }).prefillMessage
+      : "";
   const [activeTab, setActiveTab] = useState<"ai" | "calculator">("ai");
 
   // AI Chat / Enquiry state
   const [fullName, setFullName] = useState(user?.fullName ?? "");
   const [phone, setPhone] = useState(user?.phone ?? "");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(prefillMessage);
   const [fieldErrors, setFieldErrors] = useState<{ fullName?: string; phone?: string; message?: string }>({});
   const [followUp, setFollowUp] = useState("");
   const [thread, setThread] = useState<AiEnquiryThread | null>(null);

@@ -208,9 +208,13 @@ export const projectsApi = {
     >("/projects/showcase", { params: { limit } });
     return res.data.data;
   },
-  async list(params: { customerId?: string; search?: string; page?: number; size?: number } = {}): Promise<
-    PageResponse<ProjectSummary>
-  > {
+  async list(params: {
+    customerId?: string;
+    status?: ProjectSummary["status"];
+    search?: string;
+    page?: number;
+    size?: number;
+  } = {}): Promise<PageResponse<ProjectSummary>> {
     const res = await apiClient.get<ApiResponse<PageResponse<ProjectSummary>>>("/projects", { params });
     return res.data.data;
   },
@@ -218,11 +222,31 @@ export const projectsApi = {
     customerId?: string;
     projectName: string;
     projectType?: string;
+    siteAddressId?: string;
     siteEngineer?: string;
     sitePhone?: string;
+    expectedStart?: string;
+    expectedEnd?: string;
     notes?: string;
   }): Promise<ProjectSummary> {
     const res = await apiClient.post<ApiResponse<ProjectSummary>>("/projects", payload);
+    return res.data.data;
+  },
+  async update(
+    id: string,
+    payload: {
+      projectName: string;
+      projectType?: string;
+      siteAddressId?: string;
+      siteEngineer?: string;
+      sitePhone?: string;
+      expectedStart?: string;
+      expectedEnd?: string;
+      status: ProjectSummary["status"];
+      notes?: string;
+    }
+  ): Promise<ProjectSummary> {
+    const res = await apiClient.put<ApiResponse<ProjectSummary>>(`/projects/${id}`, payload);
     return res.data.data;
   },
 };
