@@ -220,11 +220,22 @@ class Phase2IdentityCrmIntegrationTest {
 
         // 9. MongoDB form viewer endpoints
         mockMvc.perform(get("/api/v1/forms"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/steal/form"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/forms")
+                        .header("Authorization", "Bearer " + supervisorToken))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/api/v1/forms")
+                        .header("Authorization", "Bearer " + ownerToken))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.connectionUri").doesNotExist())
                 .andExpect(jsonPath("$.data.database", is("steal")))
                 .andExpect(jsonPath("$.data.collection", is("form")));
 
-        mockMvc.perform(get("/steal/form"))
+        mockMvc.perform(get("/steal/form")
+                        .header("Authorization", "Bearer " + ownerToken))
                 .andExpect(status().isOk());
 
         // 10. Admin login SMS alert endpoint processes alert for 9488158521
