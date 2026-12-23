@@ -7,7 +7,9 @@ import {
   Factory,
   FileText,
   MapPin,
+  Quote,
   ShieldCheck,
+  Star,
   Truck,
   Users,
   Wrench,
@@ -95,6 +97,75 @@ const WORKFLOW_STEPS = [
     icon: Factory,
     title: "4. Production & Delivery",
     desc: "Material reservation, 8-stage workshop updates, verified Razorpay/UPI billing, and POD delivery.",
+  },
+];
+
+const CUSTOMER_REVIEWS = [
+  {
+    customer: "Karthikeyan S.",
+    initials: "KS",
+    location: "Erode",
+    product: "MS Swing Compound Gate",
+    projectType: "Residential Gate",
+    rating: 5,
+    image: "/images/catalog/ms-gate.jpg",
+    review:
+      "Heavy gauge finish, clean welding joints, and smooth alignment at our compound entrance. Delivered right on schedule with clear GST billing.",
+  },
+  {
+    customer: "Priya Narayanan",
+    initials: "PN",
+    location: "Perundurai",
+    product: "MS C-Channel Staircase",
+    projectType: "Duplex Staircase",
+    rating: 5,
+    image: "/images/catalog/steel-staircase.jpg",
+    review:
+      "Step-rate pricing was transparent from day one. The staircase feels rock solid and the powder-coated handrails look great in our home.",
+  },
+  {
+    customer: "Murugesan K.",
+    initials: "MK",
+    location: "Bhavani",
+    product: "Industrial Roof Truss Shed",
+    projectType: "Warehouse Shed",
+    rating: 5,
+    image: "/images/catalog/steel-shed.jpg",
+    review:
+      "Neat fabrication for our 30×20 ft storage shed with both sq.ft. and weight rates explained clearly before work started. Strong installation team.",
+  },
+  {
+    customer: "Anitha Ramesh",
+    initials: "AR",
+    location: "Gobichettipalayam",
+    product: "SS 304 Staircase Railing",
+    projectType: "Balcony & Stairs",
+    rating: 5,
+    image: "/images/catalog/ss-railing.jpg",
+    review:
+      "Brushed SS 304 finish looks spotless even after monsoon rains. Measurements matched our balcony perfectly with zero rework needed.",
+  },
+  {
+    customer: "Senthil Kumar",
+    initials: "SK",
+    location: "Chithode",
+    product: "Window Safety Grill",
+    projectType: "Home Safety",
+    rating: 5,
+    image: "/images/catalog/safety-grills.jpg",
+    review:
+      "Billed fairly by weight with neat primer coating and sturdy fitting across all six bedroom windows. Fast response and friendly workshop team.",
+  },
+  {
+    customer: "Lakshmi Builders",
+    initials: "LB",
+    location: "Sathyamangalam",
+    product: "Powder-Coated Grid Window",
+    projectType: "Commercial Site",
+    rating: 4,
+    image: "/images/catalog/steel-windows.jpg",
+    review:
+      "Consistent frame sizing across our apartment site made mason installation effortless. Reliable partner for repeat MS and SS orders.",
   },
 ];
 
@@ -334,6 +405,93 @@ export function HomePage() {
               );
             })}
           </div>
+        </div>
+      </section>
+
+      {/* Customer Reviews */}
+      <section className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#F97316]">
+              Trusted Across Erode
+            </p>
+            <h2 className="mt-1 font-display text-2xl font-extrabold text-[#171717] sm:text-3xl">
+              Customer Reviews &amp; Completed Work
+            </h2>
+          </div>
+          <div className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3.5 py-1.5 text-xs font-semibold text-amber-950">
+            <div className="flex items-center gap-0.5 text-[#F59E0B]" aria-hidden="true">
+              {Array.from({ length: 5 }).map((_, idx) => (
+                <Star key={idx} className="h-3.5 w-3.5 fill-current" />
+              ))}
+            </div>
+            <span>4.8 / 5 from homeowners &amp; builders</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {CUSTOMER_REVIEWS.map((item) => (
+            <Card
+              key={item.customer}
+              className="group flex flex-col overflow-hidden border-slate-200 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-elevated"
+            >
+              <div className="relative h-48 w-full overflow-hidden bg-slate-100">
+                <img
+                  src={item.image}
+                  alt={item.product}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent"
+                  aria-hidden="true"
+                />
+                <Badge className="absolute left-3 top-3 border border-white/25 bg-[#171717]/80 text-white backdrop-blur-sm">
+                  {item.product}
+                </Badge>
+                <span className="absolute bottom-2.5 right-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-semibold text-[#171717] backdrop-blur-sm">
+                  {item.projectType}
+                </span>
+              </div>
+
+              <CardContent className="flex flex-1 flex-col justify-between p-5 pt-5 sm:p-5 sm:pt-5">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div
+                      className="flex items-center gap-0.5 text-[#F59E0B]"
+                      aria-label={`${item.rating} out of 5 stars`}
+                    >
+                      {Array.from({ length: 5 }).map((_, idx) => (
+                        <Star
+                          key={idx}
+                          className={`h-4 w-4 ${idx < item.rating ? "fill-current" : "text-slate-300"}`}
+                        />
+                      ))}
+                    </div>
+                    <Quote className="h-4 w-4 text-orange-300" aria-hidden="true" />
+                  </div>
+                  <p className="text-sm leading-relaxed text-[#334155]">
+                    &ldquo;{item.review}&rdquo;
+                  </p>
+                </div>
+
+                <div className="mt-5 flex items-center gap-3 border-t border-slate-100 pt-3.5">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1E293B] text-xs font-bold text-orange-300">
+                    {item.initials}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-[#171717]">
+                      {item.customer}
+                    </p>
+                    <p className="flex items-center gap-1 text-xs text-[#64748B]">
+                      <MapPin className="h-3 w-3 text-[#F97316]" />
+                      {item.location}
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
         </div>
       </section>
 

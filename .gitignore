@@ -32,3 +32,4 @@ Thumbs.db
 *.trace.db
 .stfolder/
 *.sync-conflict-*
+~syncthing~*
