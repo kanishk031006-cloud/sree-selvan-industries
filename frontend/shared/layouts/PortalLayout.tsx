@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { notificationsApi } from "@shared/api/erpApi";
 import { useAuth } from "@shared/contexts/AuthContext";
 import {
@@ -17,14 +17,6 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@shared/components/common/BrandLogo";
 import { Button } from "@shared/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@shared/components/ui/dropdown-menu";
 import { Input } from "@shared/components/ui/input";
 import { usePortalUi } from "@shared/contexts/PortalUiContext";
 import type { NavItem } from "@shared/types/navigation";
@@ -73,13 +65,55 @@ export function PortalLayout({
   } = usePortalUi();
 
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, logout } = useAuth();
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const notifContainerRef = useRef<HTMLDivElement>(null);
+  const accountContainerRef = useRef<HTMLDivElement>(null);
+
   const notifQuery = useQuery({
     queryKey: ["portal-header-notifications", user?.userId],
     queryFn: () => notificationsApi.list(),
     enabled: Boolean(user),
     refetchInterval: 30000,
   });
+
+  useEffect(() => {
+    setNotifOpen(false);
+    setAccountOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!notifOpen && !accountOpen) return;
+
+    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (notifOpen && notifContainerRef.current && !notifContainerRef.current.contains(target)) {
+        setNotifOpen(false);
+      }
+      if (accountOpen && accountContainerRef.current && !accountContainerRef.current.contains(target)) {
+        setAccountOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setNotifOpen(false);
+        setAccountOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("touchstart", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("touchstart", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [notifOpen, accountOpen]);
 
   const handleSignOut = async () => {
     setMobileMenuOpen(false);
@@ -304,99 +338,166 @@ export function PortalLayout({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Notification centre"
-                  className="relative"
-                >
-                  <Bell className="h-5 w-5 text-[#475569]" />
-                  {(notifQuery.data?.unreadCount ?? 0) > 0 && (
-                    <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-[#F97316] px-1 text-[10px] font-bold text-white">
-                      {notifQuery.data!.unreadCount}
-                    </span>
-                  )}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-[calc(100vw-2rem)] sm:w-80">
-                <DropdownMenuLabel className="flex items-center justify-between">
-                  <span>Notifications</span>
-                  <span className="text-[11px] font-normal text-[#64748B]">
-                    {notifQuery.data?.unreadCount ?? 0} unread
+          <div className="flex shrink-0 items-center gap-2">
+            <div className="relative" ref={notifContainerRef}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Notification centre"
+                aria-expanded={notifOpen}
+                aria-haspopup="menu"
+                onClick={() => {
+                  setAccountOpen(false);
+                  setNotifOpen((prev) => !prev);
+                }}
+                className="relative"
+              >
+                <Bell className="h-5 w-5 text-[#475569]" />
+                {(notifQuery.data?.unreadCount ?? 0) > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-[#F97316] px-1 text-[10px] font-bold text-white">
+                    {notifQuery.data!.unreadCount}
                   </span>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {(notifQuery.data?.items ?? []).length === 0 ? (
-                  <div className="px-3 py-4 text-xs text-[#475569]">
-                    No alerts yet. Quotation, order, production, payment, and dispatch events appear here.
-                  </div>
-                ) : (
-                  <div className="max-h-64 overflow-y-auto divide-y divide-slate-100">
-                    {notifQuery.data!.items.slice(0, 5).map((n) => (
-                      <div key={n.id} className="px-3 py-2 text-xs">
-                        <p className="font-medium text-[#0F172A]">{n.title}</p>
-                        <p className="text-[#64748B] line-clamp-2">{n.message}</p>
-                      </div>
-                    ))}
-                  </div>
                 )}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link to={notifTargetRoute} className="justify-center font-medium text-[#F97316]">
+              </Button>
+              {notifOpen && (
+                <div
+                  role="menu"
+                  aria-label="Notifications"
+                  className="fixed left-4 right-4 top-[3.75rem] z-50 overflow-hidden rounded-lg border border-slate-200 bg-white p-1.5 text-[#171717] shadow-elevated sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80"
+                >
+                  <div className="flex items-center justify-between px-2.5 py-1.5 text-xs font-semibold text-[#475569]">
+                    <span>Notifications</span>
+                    <span className="text-[11px] font-normal text-[#64748B]">
+                      {notifQuery.data?.unreadCount ?? 0} unread
+                    </span>
+                  </div>
+                  <div className="-mx-1 my-1 h-px bg-slate-200" />
+                  {(notifQuery.data?.items ?? []).length === 0 ? (
+                    <div className="px-3 py-4 text-xs text-[#475569]">
+                      No alerts yet. Quotation, order, production, payment, and dispatch events appear here.
+                    </div>
+                  ) : (
+                    <div className="max-h-64 overflow-y-auto divide-y divide-slate-100">
+                      {notifQuery.data!.items.slice(0, 5).map((n) => (
+                        <div key={n.id} className="px-3 py-2 text-xs">
+                          <p className="font-medium text-[#0F172A]">{n.title}</p>
+                          <p className="text-[#64748B] line-clamp-2">{n.message}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <div className="-mx-1 my-1 h-px bg-slate-200" />
+                  <Link
+                    role="menuitem"
+                    to={notifTargetRoute}
+                    onClick={() => setNotifOpen(false)}
+                    className="flex cursor-pointer items-center justify-center rounded-md px-2.5 py-2 text-sm font-medium text-[#F97316] transition-colors hover:bg-slate-100"
+                  >
                     Open Notification Center
                   </Link>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                </div>
+              )}
+            </div>
 
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="gap-2">
-                  <UserCircle2 className="h-4 w-4 text-[#F97316]" />
-                  <span className="hidden sm:inline">{user ? user.fullName : roleLabel}</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Account &amp; Navigation</DropdownMenuLabel>
-                {portalSwitchLinks.length > 0 && (
-                  <>
-                    <DropdownMenuSeparator />
-                    {portalSwitchLinks.map((link) => (
-                      <DropdownMenuItem key={link.to} asChild>
-                        {link.external ? (
-                          <a href={link.to}>{link.label}</a>
+            <div className="relative" ref={accountContainerRef}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-expanded={accountOpen}
+                aria-haspopup="menu"
+                onClick={() => {
+                  setNotifOpen(false);
+                  setAccountOpen((prev) => !prev);
+                }}
+                className="gap-2"
+              >
+                <UserCircle2 className="h-4 w-4 text-[#F97316]" />
+                <span className="hidden sm:inline">{user ? user.fullName : roleLabel}</span>
+              </Button>
+              {accountOpen && (
+                <div
+                  role="menu"
+                  aria-label="Account and navigation"
+                  className="fixed right-4 top-[3.75rem] z-50 min-w-[12rem] overflow-hidden rounded-lg border border-slate-200 bg-white p-1.5 text-[#171717] shadow-elevated sm:absolute sm:right-0 sm:top-full sm:mt-2"
+                >
+                  <div className="px-2.5 py-1.5 text-xs font-semibold text-[#475569]">
+                    Account &amp; Navigation
+                  </div>
+                  {portalSwitchLinks.length > 0 && (
+                    <>
+                      <div className="-mx-1 my-1 h-px bg-slate-200" />
+                      {portalSwitchLinks.map((link) =>
+                        link.external ? (
+                          <a
+                            key={link.to}
+                            role="menuitem"
+                            href={link.to}
+                            onClick={() => setAccountOpen(false)}
+                            className="flex cursor-pointer items-center rounded-md px-2.5 py-2 text-sm transition-colors hover:bg-slate-100"
+                          >
+                            {link.label}
+                          </a>
                         ) : (
-                          <Link to={link.to}>{link.label}</Link>
-                        )}
-                      </DropdownMenuItem>
-                    ))}
-                  </>
-                )}
-                <DropdownMenuSeparator />
-                {user ? (
-                  <DropdownMenuItem
-                    onClick={() => void handleSignOut()}
-                    className="cursor-pointer text-red-600 focus:text-red-700"
-                  >
-                    Sign Out ({user.fullName})
-                  </DropdownMenuItem>
-                ) : (
-                  <DropdownMenuItem asChild>
-                    <Link to={signInPath}>{signInLabel}</Link>
-                  </DropdownMenuItem>
-                )}
-                <DropdownMenuItem asChild>
-                  {publicWebsiteExternal ? (
-                    <a href={publicWebsiteHref}>{publicWebsiteLabel}</a>
-                  ) : (
-                    <Link to={publicWebsiteHref}>{publicWebsiteLabel}</Link>
+                          <Link
+                            key={link.to}
+                            role="menuitem"
+                            to={link.to}
+                            onClick={() => setAccountOpen(false)}
+                            className="flex cursor-pointer items-center rounded-md px-2.5 py-2 text-sm transition-colors hover:bg-slate-100"
+                          >
+                            {link.label}
+                          </Link>
+                        )
+                      )}
+                    </>
                   )}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                  <div className="-mx-1 my-1 h-px bg-slate-200" />
+                  {user ? (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setAccountOpen(false);
+                        void handleSignOut();
+                      }}
+                      className="flex w-full cursor-pointer items-center rounded-md px-2.5 py-2 text-left text-sm text-red-600 transition-colors hover:bg-red-50 hover:text-red-700"
+                    >
+                      Sign Out ({user.fullName})
+                    </button>
+                  ) : (
+                    <Link
+                      role="menuitem"
+                      to={signInPath}
+                      onClick={() => setAccountOpen(false)}
+                      className="flex cursor-pointer items-center rounded-md px-2.5 py-2 text-sm transition-colors hover:bg-slate-100"
+                    >
+                      {signInLabel}
+                    </Link>
+                  )}
+                  {publicWebsiteExternal ? (
+                    <a
+                      role="menuitem"
+                      href={publicWebsiteHref}
+                      onClick={() => setAccountOpen(false)}
+                      className="flex cursor-pointer items-center rounded-md px-2.5 py-2 text-sm transition-colors hover:bg-slate-100"
+                    >
+                      {publicWebsiteLabel}
+                    </a>
+                  ) : (
+                    <Link
+                      role="menuitem"
+                      to={publicWebsiteHref}
+                      onClick={() => setAccountOpen(false)}
+                      className="flex cursor-pointer items-center rounded-md px-2.5 py-2 text-sm transition-colors hover:bg-slate-100"
+                    >
+                      {publicWebsiteLabel}
+                    </Link>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </header>
 

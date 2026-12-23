@@ -211,4 +211,24 @@ describe("Sree Selvan Industries Admin Application", () => {
       updateProjectSpy.mockRestore();
     }
   });
+
+  it("opens notification popover without locking body scroll and navigates to Notification Center", async () => {
+    const user = userEvent.setup();
+    renderApp("/");
+    await user.type(screen.getByLabelText(/Username/i), "admin@123");
+    await user.type(screen.getByLabelText(/^Password$/i), "admin@123");
+    await user.click(screen.getByRole("button", { name: /^LOGIN$/i }));
+
+    const bellBtn = await screen.findByRole("button", { name: /Notification centre/i });
+    await user.click(bellBtn);
+
+    expect(bellBtn).toHaveAttribute("aria-expanded", "true");
+    expect(document.body).not.toHaveAttribute("data-scroll-locked");
+    expect(document.body.style.pointerEvents).not.toBe("none");
+
+    const openCenterLink = await screen.findByRole("menuitem", { name: /Open Notification Center/i });
+    await user.click(openCenterLink);
+
+    expect(await screen.findByRole("heading", { name: /Notification Center/i })).toBeInTheDocument();
+  });
 });
