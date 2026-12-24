@@ -41,7 +41,7 @@ export function ProductCatalogPage() {
         catalogGroup: catalogView === "FINISHED" || catalogView === "CUSTOM" ? catalogView : undefined,
         search: search || undefined,
         page: 0,
-        size: 60,
+        size: 100,
       }),
     enabled: !id && catalogView !== "RAW",
   });
@@ -156,7 +156,7 @@ export function ProductCatalogPage() {
             MS &amp; SS Steel Product &amp; Material Catalog
           </h1>
           <p className="text-sm text-[#64748B]">
-            15 Raw Materials, 20 Finished Fabrication Products, and 10 Custom Steel Products with dual KG &amp; Sq.ft./R.ft./Piece pricing.
+            26 Raw Materials, 35 Finished Fabrication Products, and 10 Custom Steel Products with dual KG &amp; Sq.ft./R.ft./Piece pricing.
           </p>
         </div>
         <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
@@ -196,9 +196,9 @@ export function ProductCatalogPage() {
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
         {(
           [
-            { key: "ALL", label: "All Catalog (45)" },
-            { key: "RAW", label: "Raw Materials (15)" },
-            { key: "FINISHED", label: "Finished Products (20)" },
+            { key: "ALL", label: "All Catalog (71)" },
+            { key: "RAW", label: "Raw Materials (26)" },
+            { key: "FINISHED", label: "Finished Products (35)" },
             { key: "CUSTOM", label: "Custom Fabrication (10)" },
           ] as const
         ).map((tab) => (

@@ -24,6 +24,7 @@ import {
   type CheckoutPaymentWay,
   useCart,
 } from "@/contexts/CartContext";
+import { UpiPaymentPanel } from "@/components/catalog/UpiPaymentPanel";
 import { Badge } from "@shared/components/ui/badge";
 import { Button } from "@shared/components/ui/button";
 import { Input } from "@shared/components/ui/input";
@@ -111,6 +112,7 @@ export function CartCheckoutDrawer() {
   const [paymentType, setPaymentType] = useState<"FULL" | "ADVANCE">("FULL");
   const [interStateIgst, setInterStateIgst] = useState(false);
   const [customerNotes, setCustomerNotes] = useState("");
+  const [upiUtrRef, setUpiUtrRef] = useState("");
   const [receipt, setReceipt] = useState<CartCheckoutResponse | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const lastHandledActionTsRef = useRef<number>(0);
@@ -145,6 +147,13 @@ export function CartCheckoutDrawer() {
             : totalAmount;
       const effectiveMethod = effectiveWay === "COD" ? "CASH_ON_DELIVERY" : onlineMethod;
       const resolvedItems = await resolveLiveCartItems(items, updateItem);
+      const noteParts: string[] = [];
+      if (effectiveWay === "ONLINE" && effectiveMethod === "RAZORPAY_UPI" && upiUtrRef.trim()) {
+        noteParts.push(`GPay UTR Ref: ${upiUtrRef.trim()}`);
+      }
+      if (customerNotes.trim()) {
+        noteParts.push(customerNotes.trim());
+      }
       return ordersApi.cartCheckout({
         items: resolvedItems.map((item) => ({
           productId: item.productId,
@@ -162,12 +171,13 @@ export function CartCheckoutDrawer() {
         paymentType: effectiveWay === "COD" ? "FULL" : paymentType,
         paymentAmount: effectivePayable,
         interStateIgst,
-        customerNotes: customerNotes.trim() || undefined,
+        customerNotes: noteParts.length > 0 ? noteParts.join(" | ") : undefined,
       });
     },
     onSuccess: async (res) => {
       setErrorMsg(null);
       setReceipt(res);
+      setUpiUtrRef("");
       clearCart();
       await queryClient.invalidateQueries();
       await queryClient.refetchQueries({ type: "active" });
@@ -603,39 +613,54 @@ export function CartCheckoutDrawer() {
                     </div>
 
                     {paymentWay === "ONLINE" ? (
-                      <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
-                        <div className="space-y-1">
-                          <Label className="text-[11px]">Online Payment Option</Label>
-                          <select
-                            value={onlineMethod}
-                            onChange={(e) =>
-                              setOnlineMethod(
-                                e.target.value as
-                                  | "RAZORPAY_UPI"
-                                  | "RAZORPAY_CARD"
-                                  | "RAZORPAY_NETBANKING"
-                                  | "BANK_TRANSFER"
-                              )
+                      <div className="space-y-3 pt-1">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                          <div className="space-y-1">
+                            <Label className="text-[11px]">Online Payment Option</Label>
+                            <select
+                              value={onlineMethod}
+                              onChange={(e) =>
+                                setOnlineMethod(
+                                  e.target.value as
+                                    | "RAZORPAY_UPI"
+                                    | "RAZORPAY_CARD"
+                                    | "RAZORPAY_NETBANKING"
+                                    | "BANK_TRANSFER"
+                                )
+                              }
+                              className="h-9 w-full rounded border border-slate-200 bg-white px-2 text-xs sm:h-8"
+                            >
+                              <option value="RAZORPAY_UPI">Google Pay (UPI)</option>
+                              <option value="RAZORPAY_CARD">Debit / Credit Card</option>
+                              <option value="RAZORPAY_NETBANKING">NetBanking</option>
+                              <option value="BANK_TRANSFER">Bank NEFT / IMPS</option>
+                            </select>
+                          </div>
+                          <div className="space-y-1">
+                            <Label className="text-[11px]">Payment Schedule</Label>
+                            <select
+                              value={paymentType}
+                              onChange={(e) => setPaymentType(e.target.value as "FULL" | "ADVANCE")}
+                              className="h-9 w-full rounded border border-slate-200 bg-white px-2 text-xs sm:h-8"
+                            >
+                              <option value="FULL">100% Full Payment</option>
+                              <option value="ADVANCE">50% Advance Deposit</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        {onlineMethod === "RAZORPAY_UPI" && (
+                          <UpiPaymentPanel
+                            amount={payableAmount}
+                            note={
+                              items.length === 1
+                                ? `${items[0].skuOrCode} ${items[0].name}`
+                                : `Sree Selvan Industries ${items.length} items`
                             }
-                            className="h-9 w-full rounded border border-slate-200 bg-white px-2 text-xs sm:h-8"
-                          >
-                            <option value="RAZORPAY_UPI">UPI (Instant Confirm)</option>
-                            <option value="RAZORPAY_CARD">Debit / Credit Card</option>
-                            <option value="RAZORPAY_NETBANKING">NetBanking</option>
-                            <option value="BANK_TRANSFER">Bank NEFT / IMPS</option>
-                          </select>
-                        </div>
-                        <div className="space-y-1">
-                          <Label className="text-[11px]">Payment Schedule</Label>
-                          <select
-                            value={paymentType}
-                            onChange={(e) => setPaymentType(e.target.value as "FULL" | "ADVANCE")}
-                            className="h-9 w-full rounded border border-slate-200 bg-white px-2 text-xs sm:h-8"
-                          >
-                            <option value="FULL">100% Full Payment</option>
-                            <option value="ADVANCE">50% Advance Deposit</option>
-                          </select>
-                        </div>
+                            utrRef={upiUtrRef}
+                            onUtrRefChange={setUpiUtrRef}
+                          />
+                        )}
                       </div>
                     ) : (
                       <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-950">

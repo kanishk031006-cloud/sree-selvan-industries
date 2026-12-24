@@ -9,6 +9,8 @@ import { AuthProvider } from "@shared/contexts/AuthContext";
 import { PortalUiProvider } from "@shared/contexts/PortalUiContext";
 import { CartProvider, computeCartLine } from "@/contexts/CartContext";
 import { AppRouter } from "@/routes/AppRouter";
+import { buildGPayUrl } from "@/utils/upiPayment";
+import { productsApi } from "@shared/api/phase3Api";
 
 function renderApp(initialPath = "/") {
   sessionStorage.clear();
@@ -307,5 +309,75 @@ describe("Sree Selvan Industries Customer Application", () => {
       await screen.findByRole("heading", { level: 1, name: /Grill Project Details/i })
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/Est\. Weight \(Kg\)/i)).toBeInTheDocument();
+  });
+
+  it("opens Google Pay only without displaying UPI ID or QR code when clicking Pay Online", async () => {
+    const gpayUrl = buildGPayUrl({ amount: 1234.5, note: "FP021 Gate" });
+    expect(gpayUrl).toContain("pa=vikaash1805-1@okaxis");
+    expect(gpayUrl).toContain("am=1234.50");
+    expect(gpayUrl).toContain("cu=INR");
+    expect(gpayUrl).toMatch(/^(tez:\/\/upi\/pay\?|intent:\/\/pay\?)/);
+
+    const catSpy = vi.spyOn(productsApi, "listCategories").mockResolvedValue([]);
+    const rawSpy = vi.spyOn(productsApi, "listRawMaterials").mockResolvedValue([]);
+    const prodSpy = vi.spyOn(productsApi, "list").mockResolvedValue({
+      items: [
+        {
+          id: "prod-gate-21",
+          categoryId: "cat-gates",
+          categoryName: "MS Gates",
+          sku: "FP021",
+          name: "MS Wood-Finish Diagonal Groove Sliding Gate",
+          slug: "fp021-ms-wood-finish-diagonal-groove-sliding-gate",
+          shortDescription: "Sliding gate",
+          pricingMethod: "HYBRID",
+          customizable: true,
+          materialType: "Mild Steel",
+          sizeSpec: "16 x 6 ft",
+          thicknessMm: 2.5,
+          defaultWidthFt: 10,
+          defaultHeightFt: 6,
+          estimatedWeightKg: 310,
+          priceUnit: "Sq.ft. + Kg",
+          purchasePrice: 430,
+          sellingPrice: 550,
+          pricePerKg: 130,
+          pricePerSqft: 550,
+          gstRatePercent: 18,
+          hsnSacCode: "73089090",
+          catalogGroup: "FINISHED",
+          stockQuantity: 2,
+          primaryImageUrl: "/images/catalog/gate-wood-diagonal-sliding.jpg",
+          featured: true,
+          active: true,
+          createdAt: "2026-12-24T00:00:00Z",
+        },
+      ],
+      page: 0,
+      size: 100,
+      totalElements: 1,
+      totalPages: 1,
+      hasNext: false,
+    });
+
+    try {
+      const user = userEvent.setup();
+      renderApp("/products");
+
+      const payOnlineBtn = await screen.findByRole("button", { name: /Pay Online/i });
+      await user.click(payOnlineBtn);
+
+      const gpayLink = await screen.findByRole("link", { name: /with Google Pay/i });
+      expect(gpayLink).toHaveAttribute("href", expect.stringContaining("pa=vikaash1805-1@okaxis"));
+      expect(gpayLink.getAttribute("href")).toMatch(/^(tez:\/\/upi\/pay\?|intent:\/\/pay\?)/);
+
+      expect(screen.queryByText(/vikaash1805-1@okaxis/i)).not.toBeInTheDocument();
+      expect(screen.queryByAltText(/QR code/i)).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: /PhonePe|Paytm|in UPI App/i })).not.toBeInTheDocument();
+    } finally {
+      catSpy.mockRestore();
+      rawSpy.mockRestore();
+      prodSpy.mockRestore();
+    }
   });
 });

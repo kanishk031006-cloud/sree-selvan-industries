@@ -7,6 +7,7 @@ import {
   type CartPricingUnit,
   useCart,
 } from "@/contexts/CartContext";
+import { launchGPay } from "@/utils/upiPayment";
 import { Badge } from "@shared/components/ui/badge";
 import { Button } from "@shared/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@shared/components/ui/card";
@@ -285,9 +286,15 @@ function QuantitativeOrderControls({
           {justAdded ? <Check className="mr-1 h-3.5 w-3.5 text-emerald-600" /> : <ShoppingCart className="mr-1 h-3.5 w-3.5" />}
           {justAdded ? "Added" : "Add to Cart"}
         </Button>
-        <Button size="sm" variant="secondary" className="h-9 px-2.5 text-xs sm:h-8" onClick={onBuyNow}>
+        <Button
+          size="sm"
+          variant="secondary"
+          className="h-9 px-2.5 text-xs sm:h-8"
+          title="Pay online with Google Pay"
+          onClick={onBuyNow}
+        >
           <CreditCard className="mr-1 h-3.5 w-3.5" />
-          Pay
+          Pay Online
         </Button>
         <Button
           size="sm"
@@ -376,6 +383,8 @@ export function CatalogProductCard({ product }: { product: ProductSummary }) {
 
   const handleBuyNow = () => {
     openCheckoutWithWay(draft, "ONLINE");
+    const { lineTotal } = computeCartLine(draft);
+    launchGPay({ amount: lineTotal, note: `${draft.skuOrCode} ${draft.name}` });
   };
 
   const handlePayCod = () => {
@@ -459,6 +468,8 @@ export function CatalogRawMaterialCard({ material }: { material: PublicRawMateri
 
   const handleBuyNow = () => {
     openCheckoutWithWay(draft, "ONLINE");
+    const { lineTotal } = computeCartLine(draft);
+    launchGPay({ amount: lineTotal, note: `${draft.skuOrCode} ${draft.name}` });
   };
 
   const handlePayCod = () => {
@@ -523,6 +534,8 @@ export function ProductDetailOrderBox({ product }: { product: ProductSummary }) 
         }}
         onBuyNow={() => {
           openCheckoutWithWay(draft, "ONLINE");
+          const { lineTotal } = computeCartLine(draft);
+          launchGPay({ amount: lineTotal, note: `${draft.skuOrCode} ${draft.name}` });
         }}
         onPayCod={() => {
           requestCashOnDeliveryCheckout(draft);

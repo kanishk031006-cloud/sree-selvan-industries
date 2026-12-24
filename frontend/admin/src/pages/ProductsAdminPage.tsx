@@ -27,7 +27,7 @@ export function ProductsAdminPage() {
 
   const productsQuery = useQuery({
     queryKey: ["admin-products"],
-    queryFn: () => productsApi.list({ page: 0, size: 60 }),
+    queryFn: () => productsApi.list({ page: 0, size: 100 }),
   });
 
   const createCatMutation = useMutation({
