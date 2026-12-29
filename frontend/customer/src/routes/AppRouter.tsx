@@ -6,6 +6,7 @@ import { PublicLayout } from "@/layouts/PublicLayout";
 import { AboutPage } from "@/pages/AboutPage";
 import { AiQuotationEnquiryPage } from "@/pages/AiQuotationEnquiryPage";
 import { AuthFlowPage } from "@/pages/AuthFlowPage";
+import { ContactPage } from "@/pages/ContactPage";
 import { CustomerPortalAuthPage } from "@/pages/CustomerPortalAuthPage";
 import {
   CustomerDashboardPage,
@@ -17,11 +18,11 @@ import {
   CustomerQuotationsPage,
 } from "@/pages/CustomerPortalPages";
 import { CustomerProfilePage } from "@/pages/CustomerProfilePage";
+import { GalleryPage } from "@/pages/GalleryPage";
 import { HomePage } from "@/pages/HomePage";
 import { ProductCatalogPage } from "@/pages/ProductCatalogPage";
 import { ProjectRequirementsPage } from "@/pages/ProjectRequirementsPage";
 import { PublicProjectsPage } from "@/pages/PublicProjectsPage";
-import { PublicSectionPage } from "@/pages/PublicSectionPage";
 import { ServicesPage } from "@/pages/ServicesPage";
 import { CUSTOMER_NAV_ITEMS } from "@/routes/navigation";
 
@@ -36,27 +37,11 @@ export function AppRouter() {
         <Route path="/products/:id" element={<ProductCatalogPage />} />
         <Route path="/project-details/:category" element={<ProjectRequirementsPage />} />
         <Route path="/services" element={<ServicesPage />} />
-        <Route
-          path="/gallery"
-          element={
-            <PublicSectionPage
-              title="Product Gallery"
-              description="Verified fabrication photography managed via cloud media storage."
-            />
-          }
-        />
+        <Route path="/gallery" element={<GalleryPage />} />
         <Route path="/projects" element={<PublicProjectsPage />} />
         <Route path="/enquiry" element={<Navigate to="/ai-quotation" replace />} />
         <Route path="/ai-quotation" element={<AiQuotationEnquiryPage mode="ai" />} />
-        <Route
-          path="/contact"
-          element={
-            <PublicSectionPage
-              title="Contact Sree Selvan Industries"
-              description="Visit us at 324, Nasiyanur Road, Narayanavalasu, Erode, Tamil Nadu 638011, India."
-            />
-          }
-        />
+        <Route path="/contact" element={<ContactPage />} />
         <Route path="/login" element={<AuthFlowPage mode="login" />} />
         <Route path="/register" element={<AuthFlowPage mode="register" />} />
         <Route path="/portal" element={<CustomerPortalAuthPage />} />

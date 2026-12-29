@@ -29,6 +29,7 @@ import { Input } from "@shared/components/ui/input";
 import { Label } from "@shared/components/ui/label";
 import { Textarea } from "@shared/components/ui/textarea";
 import { useAuth } from "@shared/contexts/AuthContext";
+import { COMPANY_PROFILE } from "@/data/companyProfile";
 
 interface CategoryConfig {
   typeOptions: string[];
@@ -794,6 +795,41 @@ export function ProjectRequirementsPage() {
           </Card>
 
           <PriceDisclaimer />
+
+          <Card className="border-slate-200 bg-white">
+            <CardContent className="space-y-2 p-4 text-xs text-[#475569]">
+              <p className="font-display text-sm font-bold text-[#171717]">
+                Need Help With Measurements?
+              </p>
+              <p>
+                {COMPANY_PROFILE.name} — {COMPANY_PROFILE.experienceYears} years of
+                experience in Grill Works, Helical Staircases, Compound Gates &amp; Truss Works.
+              </p>
+              <p className="font-semibold text-[#0F172A]">
+                <a
+                  href={`tel:${COMPANY_PROFILE.contact.phones[0].tel}`}
+                  className="hover:text-[#F97316]"
+                >
+                  {COMPANY_PROFILE.contact.phones[0].display}
+                </a>{" "}
+                |{" "}
+                <a
+                  href={`tel:${COMPANY_PROFILE.contact.phones[1].tel}`}
+                  className="hover:text-[#F97316]"
+                >
+                  {COMPANY_PROFILE.contact.phones[1].display}
+                </a>
+              </p>
+              <p>
+                <a
+                  href={`mailto:${COMPANY_PROFILE.contact.email}`}
+                  className="break-all text-[#2563EB] hover:underline"
+                >
+                  {COMPANY_PROFILE.contact.email}
+                </a>
+              </p>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>

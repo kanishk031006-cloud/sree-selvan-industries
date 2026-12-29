@@ -380,4 +380,60 @@ describe("Sree Selvan Industries Customer Application", () => {
       prodSpy.mockRestore();
     }
   });
+
+  it("renders brochure contact details, QR code, proprietor card, and validates enquiry form on /contact", async () => {
+    const user = userEvent.setup();
+    renderApp("/contact");
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: /Contact Sree Selvan Industries/i })
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/CRAFTING IRON WITH ELEGANCE/i).length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(/324, Nasiyanur Road, Narayana Valasu, Erode-11\./i).length
+    ).toBeGreaterThan(0);
+    expect(screen.getAllByText(/\+91 98427 81843/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/98426 81843/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/sreeselvanindustriesssi@gmail\.com/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/sreeselvanindustries/i).length).toBeGreaterThan(0);
+    expect(screen.getByAltText(/Scan QR code for Sree Selvan Industries/i)).toBeInTheDocument();
+    expect(screen.getByText(/Lion\. S\. SELVARAJ/i)).toBeInTheDocument();
+    expect(screen.getByText(/Lions Club of Erode Central/i)).toBeInTheDocument();
+    expect(screen.getByText(/Erode District Steel Fabrication Association/i)).toBeInTheDocument();
+    expect(screen.getByText(/JCI - Erode/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/We are proud of our significant role in the fabrication industry/i)
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /Send Enquiry/i }));
+    expect(await screen.findByText(/Full name is required/i)).toBeInTheDocument();
+    expect(screen.getByText(/Enter a valid 10-digit mobile number/i)).toBeInTheDocument();
+  });
+
+  it("renders enriched About, Services, and Gallery modules from brochure content", async () => {
+    const user = userEvent.setup();
+
+    const { unmount } = renderApp("/about");
+    expect(screen.getByText(/Proprietor Message/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Lion\. S\. SELVARAJ/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Why Choose Us\?/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Our Mission/i).length).toBeGreaterThan(0);
+    unmount();
+
+    const servicesRender = renderApp("/services");
+    expect(screen.getAllByText(/^Grill Works$/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/^Helical Staircases$/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/^Compound Gates$/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/^Truss Works$/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/^Custom Fabrication$/i).length).toBeGreaterThan(0);
+    servicesRender.unmount();
+
+    renderApp("/gallery");
+    expect(
+      screen.getByRole("heading", { level: 1, name: /Fabrication Portfolio & Project Showcase/i })
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /^Helical Staircases$/i }));
+    expect(screen.getByText(/Signature Helical Staircase/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Main Entrance Door Safety Grills/i)).not.toBeInTheDocument();
+  });
 });

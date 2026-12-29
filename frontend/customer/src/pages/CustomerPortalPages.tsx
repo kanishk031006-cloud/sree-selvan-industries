@@ -23,6 +23,7 @@ import { Button } from "@shared/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@shared/components/ui/card";
 import { Input } from "@shared/components/ui/input";
 import { useAuth } from "@shared/contexts/AuthContext";
+import { COMPANY_PROFILE } from "@/data/companyProfile";
 
 function CustomerAuthBanner({ error }: { error?: unknown }) {
   const { user } = useAuth();
@@ -157,6 +158,35 @@ export function CustomerDashboardPage() {
               </div>
             ))
           )}
+        </CardContent>
+      </Card>
+
+      <Card className="border-[#E2E8F0] bg-[#F8FAFC]">
+        <CardContent className="flex flex-col items-start justify-between gap-3 py-4 text-xs sm:flex-row sm:items-center">
+          <div className="space-y-1">
+            <p className="font-display text-sm font-bold text-[#0F172A]">
+              {COMPANY_PROFILE.name} — Workshop Support
+            </p>
+            <p className="text-[#475569]">
+              {COMPANY_PROFILE.contact.streetAddress} •{" "}
+              <a href={`tel:${COMPANY_PROFILE.contact.phones[0].tel}`} className="font-semibold text-[#0F172A] hover:text-[#F97316]">
+                {COMPANY_PROFILE.contact.phones[0].display}
+              </a>{" "}
+              |{" "}
+              <a href={`tel:${COMPANY_PROFILE.contact.phones[1].tel}`} className="font-semibold text-[#0F172A] hover:text-[#F97316]">
+                {COMPANY_PROFILE.contact.phones[1].display}
+              </a>{" "}
+              •{" "}
+              <a href={`mailto:${COMPANY_PROFILE.contact.email}`} className="text-[#2563EB] hover:underline">
+                {COMPANY_PROFILE.contact.email}
+              </a>
+            </p>
+          </div>
+          <Link to="/contact">
+            <Button size="sm" variant="outline" className="bg-white">
+              Contact Workshop
+            </Button>
+          </Link>
         </CardContent>
       </Card>
     </div>

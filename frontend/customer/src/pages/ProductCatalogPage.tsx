@@ -15,6 +15,7 @@ import { Badge } from "@shared/components/ui/badge";
 import { Button } from "@shared/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@shared/components/ui/card";
 import { Input } from "@shared/components/ui/input";
+import { COMPANY_PROFILE } from "@/data/companyProfile";
 
 export function ProductCatalogPage() {
   const { id } = useParams<{ id?: string }>();
@@ -191,6 +192,21 @@ export function ProductCatalogPage() {
           compact
           getHref={(item) => `${projectBasePath}/${item.slug}`}
         />
+      </div>
+
+      <div className="flex flex-col items-start justify-between gap-3 rounded-xl border border-orange-200/80 bg-orange-50/60 px-4 py-3 text-xs sm:flex-row sm:items-center">
+        <p className="text-[#334155]">
+          <strong className="text-[#171717]">{COMPANY_PROFILE.subTagline}:</strong>{" "}
+          Grill Works, Helical Staircases, Compound Gates, Truss Works &amp; bespoke
+          structures crafted with {COMPANY_PROFILE.experienceYears} years of experience.
+        </p>
+        <a
+          href={`tel:${COMPANY_PROFILE.contact.phones[0].tel}`}
+          className="shrink-0 font-semibold text-[#F97316] hover:underline"
+        >
+          Call {COMPANY_PROFILE.contact.phones[0].display} |{" "}
+          {COMPANY_PROFILE.contact.phones[1].display}
+        </a>
       </div>
 
       <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">

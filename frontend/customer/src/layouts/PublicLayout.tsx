@@ -1,6 +1,22 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { ChevronDown, LayoutDashboard, LogOut, MapPin, Menu, ShieldCheck, Users, X } from "lucide-react";
+import {
+  ChevronDown,
+  Facebook,
+  Instagram,
+  LayoutDashboard,
+  LogOut,
+  Mail,
+  MapPin,
+  Menu,
+  MessageCircle,
+  Phone,
+  ShieldCheck,
+  Users,
+  X,
+  Youtube,
+} from "lucide-react";
+import { COMPANY_PROFILE } from "@/data/companyProfile";
 import { BrandLogo } from "@shared/components/common/BrandLogo";
 import { Button } from "@shared/components/ui/button";
 import { useAuth } from "@shared/contexts/AuthContext";
@@ -400,11 +416,40 @@ export function PublicLayout() {
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             <div className="space-y-3">
               <BrandLogo darkSurface />
-              <p className="text-sm leading-relaxed text-slate-400">
-                Smart Steel Fabrication &amp; Business Management platform
-                connecting enquiries, transparent quotations, inventory,
-                production, billing, and deliveries.
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-orange-300">
+                {COMPANY_PROFILE.brochureTagline}
               </p>
+              <p className="text-sm leading-relaxed text-slate-400">
+                Over 25 years of trusted metal fabrication in Erode.{" "}
+                {COMPANY_PROFILE.mission}
+              </p>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {COMPANY_PROFILE.contact.socialChannels.map((ch) => {
+                  const Icon =
+                    ch.name === "WhatsApp"
+                      ? MessageCircle
+                      : ch.name === "Facebook"
+                        ? Facebook
+                        : ch.name === "Instagram"
+                          ? Instagram
+                          : Youtube;
+                  return (
+                    <a
+                      key={ch.name}
+                      href={ch.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`${ch.name} — ${COMPANY_PROFILE.contact.socialHandle}`}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-700 bg-slate-800/80 text-slate-300 transition hover:border-[#F97316] hover:bg-[#F97316] hover:text-white"
+                    >
+                      <Icon className="h-4 w-4" />
+                    </a>
+                  );
+                })}
+                <span className="ml-1 text-xs font-medium text-slate-400">
+                  {COMPANY_PROFILE.contact.socialHandle}
+                </span>
+              </div>
             </div>
 
             <div className="space-y-2.5 text-sm">
@@ -413,10 +458,34 @@ export function PublicLayout() {
               </h4>
               <p className="flex items-start gap-2 text-slate-400">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#F97316]" />
+                <span>{COMPANY_PROFILE.contact.fullAddress}</span>
+              </p>
+              <p className="flex items-center gap-2 text-slate-300">
+                <Phone className="h-4 w-4 shrink-0 text-[#F97316]" />
                 <span>
-                  324, Nasiyanur Road, Narayanavalasu, Erode, Tamil Nadu
-                  638011, India.
+                  <a
+                    href={`tel:${COMPANY_PROFILE.contact.phones[0].tel}`}
+                    className="hover:text-[#F97316]"
+                  >
+                    {COMPANY_PROFILE.contact.phones[0].display}
+                  </a>{" "}
+                  |{" "}
+                  <a
+                    href={`tel:${COMPANY_PROFILE.contact.phones[1].tel}`}
+                    className="hover:text-[#F97316]"
+                  >
+                    {COMPANY_PROFILE.contact.phones[1].display}
+                  </a>
                 </span>
+              </p>
+              <p className="flex items-center gap-2 text-slate-300">
+                <Mail className="h-4 w-4 shrink-0 text-[#F97316]" />
+                <a
+                  href={`mailto:${COMPANY_PROFILE.contact.email}`}
+                  className="break-all hover:text-[#F97316]"
+                >
+                  {COMPANY_PROFILE.contact.email}
+                </a>
               </p>
             </div>
 
@@ -424,10 +493,15 @@ export function PublicLayout() {
               <h4 className="font-display text-sm font-bold uppercase tracking-wider text-white">
                 Quick Links
               </h4>
-              <ul className="space-y-1.5 text-slate-400">
+              <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-slate-400">
                 <li>
-                  <Link to="/customer/dashboard" className="hover:text-[#F97316]">
-                    Customer Portal
+                  <Link to="/about" className="hover:text-[#F97316]">
+                    About Us
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/services" className="hover:text-[#F97316]">
+                    Our Services
                   </Link>
                 </li>
                 <li>
@@ -436,8 +510,28 @@ export function PublicLayout() {
                   </Link>
                 </li>
                 <li>
+                  <Link to="/gallery" className="hover:text-[#F97316]">
+                    Project Gallery
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/projects" className="hover:text-[#F97316]">
+                    Completed Projects
+                  </Link>
+                </li>
+                <li>
                   <Link to="/ai-quotation" className="hover:text-[#F97316]">
                     AI Quotation
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/customer/dashboard" className="hover:text-[#F97316]">
+                    Customer Portal
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/contact" className="hover:text-[#F97316]">
+                    Contact Us
                   </Link>
                 </li>
               </ul>
@@ -451,7 +545,7 @@ export function PublicLayout() {
             </p>
             <p className="inline-flex items-center gap-1.5 text-slate-400">
               <ShieldCheck className="h-4 w-4 text-[#16A34A]" />
-              Transparent pricing, quality materials &amp; GST compliance
+              {COMPANY_PROFILE.designSlogan} &middot; GST Compliant
             </p>
           </div>
         </div>

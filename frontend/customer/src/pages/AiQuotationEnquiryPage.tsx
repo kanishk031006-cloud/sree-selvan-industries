@@ -4,6 +4,7 @@ import { Bot, Calculator, CheckCircle2, Loader2, RotateCcw, Send, Sparkles } fro
 import { phase4Api, type AiEnquiryThread, type QuoteCalculationResult } from "@shared/api/phase4Api";
 import { CATEGORY_PRICING_BASIS } from "@shared/components/common/CategoryPricingBasis";
 import { PriceDisclaimer } from "@shared/components/common/PriceDisclaimer";
+import { COMPANY_PROFILE } from "@/data/companyProfile";
 import { useAuth } from "@shared/contexts/AuthContext";
 import { Badge } from "@shared/components/ui/badge";
 import { Button } from "@shared/components/ui/button";
@@ -777,6 +778,28 @@ export function AiQuotationEnquiryPage({ mode = "ai" }: { mode?: "ai" | "enquiry
           </div>
         )}
         <PriceDisclaimer variant="dark" />
+        <div className="flex flex-col items-start justify-between gap-2 rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-xs text-slate-200 backdrop-blur-md sm:flex-row sm:items-center">
+          <span>
+            <strong className="text-white">{COMPANY_PROFILE.name}</strong> —{" "}
+            {COMPANY_PROFILE.experienceYears} years in Grill Works, Helical Staircases,
+            Compound Gates, Truss Works &amp; Custom Fabrication.
+          </span>
+          <span className="shrink-0 font-semibold text-orange-300">
+            <a
+              href={`tel:${COMPANY_PROFILE.contact.phones[0].tel}`}
+              className="hover:underline"
+            >
+              {COMPANY_PROFILE.contact.phones[0].display}
+            </a>{" "}
+            |{" "}
+            <a
+              href={`tel:${COMPANY_PROFILE.contact.phones[1].tel}`}
+              className="hover:underline"
+            >
+              {COMPANY_PROFILE.contact.phones[1].display}
+            </a>
+          </span>
+        </div>
       </div>
     </div>
   );

@@ -2,18 +2,23 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  Award,
   Bot,
   CheckCircle2,
   Factory,
   FileText,
+  Mail,
   MapPin,
+  Phone,
   Quote,
   ShieldCheck,
   Star,
+  Target,
   Truck,
   Users,
   Wrench,
 } from "lucide-react";
+import { COMPANY_PROFILE } from "@/data/companyProfile";
 import customFabricationBg from "@/assets/categories/custom-fabrication.jpg";
 import railingsBalustradesBg from "@/assets/categories/railings-balustrades.jpg";
 import safetyGrillsBg from "@/assets/categories/safety-grills.jpg";
@@ -184,15 +189,17 @@ export function HomePage() {
   return (
     <div className="space-y-16 pb-16">
       {/* Hero Section */}
-      <section className="relative -mt-[84px] overflow-hidden bg-[#171717] pt-[84px] text-white">
+      <section
+        className="relative -mt-[84px] overflow-hidden bg-[#171717] bg-cover bg-center pt-[84px] text-white"
+        style={{ backgroundImage: "url('/images/home-hero-bg.jpg')" }}
+      >
         <div
-          className="pointer-events-none absolute inset-0 opacity-15"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B0F17]/85 via-[#0F172A]/60 to-[#0B0F17]/55"
           aria-hidden="true"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 1px 1px, #94a3b8 1px, transparent 0)",
-            backgroundSize: "24px 24px",
-          }}
+        />
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B0F17]/75 via-transparent to-[#0B0F17]/40"
+          aria-hidden="true"
         />
         <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-24 lg:px-8">
           <motion.div
@@ -207,16 +214,16 @@ export function HomePage() {
                   {tagline}
                 </Badge>
                 <Badge variant="success">Custom Fabrication &amp; GST Billing</Badge>
+                <Badge variant="dark" className="border-white/25 text-slate-200">
+                  {COMPANY_PROFILE.brochureTagline} • {COMPANY_PROFILE.experienceYears} Years
+                </Badge>
               </div>
 
               <h1 className="font-display text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
                 {companyName}
               </h1>
               <p className="max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-                Unified steel fabrication operations from customer enquiry and
-                AI requirement collection to manager-approved quotations,
-                inventory control, 8-stage workshop tracking, GST invoicing, and
-                delivery confirmation.
+                {COMPANY_PROFILE.aboutSummary}
               </p>
 
               <p className="flex items-start gap-2 text-sm text-slate-300">
@@ -243,7 +250,7 @@ export function HomePage() {
             </div>
 
             <div className="lg:col-span-5">
-              <Card className="border-slate-700 bg-[#1E293B] text-white shadow-elevated">
+              <Card className="border-white/15 bg-[#1E293B]/75 text-white shadow-elevated backdrop-blur-md">
                 <CardHeader className="border-b border-slate-700/80 pb-4">
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-white">
@@ -257,9 +264,15 @@ export function HomePage() {
                 </CardHeader>
                 <CardContent className="space-y-4 pt-5 text-sm">
                   <div className="flex items-center justify-between border-b border-slate-700/60 pb-2.5">
+                    <span className="text-slate-300">Experience</span>
+                    <span className="font-bold text-orange-300">
+                      Over 25 Years
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between border-b border-slate-700/60 pb-2.5">
                     <span className="text-slate-300">Custom Steel Works</span>
                     <span className="font-semibold text-white">
-                      Gates, Grills &amp; Sheds
+                      Grills, Helical Stairs, Gates &amp; Trusses
                     </span>
                   </div>
                   <div className="flex items-center justify-between border-b border-slate-700/60 pb-2.5">
@@ -272,9 +285,26 @@ export function HomePage() {
                     <span className="text-slate-300">Order Tracking</span>
                     <span className="font-bold">8 Workshop Stages</span>
                   </div>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between border-b border-slate-700/60 pb-2.5">
                     <span className="text-slate-300">Tax &amp; Compliance</span>
                     <span className="font-bold">GST Invoicing</span>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs">
+                    <a
+                      href={`tel:${COMPANY_PROFILE.contact.phones[0].tel}`}
+                      className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-orange-300"
+                    >
+                      <Phone className="h-3.5 w-3.5 text-[#F97316]" />
+                      {COMPANY_PROFILE.contact.phones[0].display} |{" "}
+                      {COMPANY_PROFILE.contact.phones[1].display}
+                    </a>
+                    <a
+                      href={`mailto:${COMPANY_PROFILE.contact.email}`}
+                      className="inline-flex items-center gap-1 text-slate-300 hover:text-orange-300"
+                    >
+                      <Mail className="h-3.5 w-3.5 text-[#F97316]" />
+                      Email
+                    </a>
                   </div>
                 </CardContent>
               </Card>
@@ -371,6 +401,92 @@ export function HomePage() {
               </CardContent>
             </Card>
           ))}
+        </div>
+      </section>
+
+      {/* Why Choose Us & Our Mission */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <Card className="border-slate-200 bg-white lg:col-span-7">
+            <CardHeader>
+              <p className="text-xs font-bold uppercase tracking-wider text-[#F97316]">
+                {COMPANY_PROFILE.designSlogan}
+              </p>
+              <CardTitle className="mt-1 text-2xl">Why Choose Us?</CardTitle>
+              <CardDescription>
+                Trusted across Erode by homeowners, architects, and civil engineers.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {COMPANY_PROFILE.whyChooseUs.map((item) => (
+                <div
+                  key={item.title}
+                  className="flex items-start gap-2.5 rounded-xl border border-slate-100 bg-[#F8FAFC] p-3.5"
+                >
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#F97316]" />
+                  <div>
+                    <p className="text-sm font-bold text-[#171717]">
+                      {item.title}
+                    </p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-[#475569]">
+                      {item.detail}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+
+          <div className="flex flex-col gap-5 lg:col-span-5">
+            <Card className="flex-1 border-slate-200 bg-white">
+              <CardHeader className="pb-2">
+                <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#F97316]">
+                  <Target className="h-4 w-4" />
+                  Our Mission
+                </div>
+                <CardTitle className="text-lg text-[#171717]">
+                  {COMPANY_PROFILE.brochureTagline}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <p className="text-sm leading-relaxed text-[#475569]">
+                  {COMPANY_PROFILE.mission}
+                </p>
+                <p className="border-t border-slate-200 pt-3 text-xs italic text-[#64748B]">
+                  &ldquo;{COMPANY_PROFILE.industryQuote}&rdquo;
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="border-slate-200 bg-white">
+              <CardContent className="flex items-center justify-between gap-4 p-5">
+                <div className="flex items-center gap-3.5">
+                  <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-slate-200">
+                    <img
+                      src={COMPANY_PROFILE.proprietor.portrait}
+                      alt={COMPANY_PROFILE.proprietor.name}
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </div>
+                  <div>
+                    <p className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#F97316]">
+                      <Award className="h-3.5 w-3.5" />
+                      Proprietor
+                    </p>
+                    <p className="font-display text-sm font-extrabold text-[#171717]">
+                      {COMPANY_PROFILE.proprietor.name}
+                    </p>
+                    <p className="text-xs text-[#64748B]">
+                      VP, Erode District Steel Fabrication Association
+                    </p>
+                  </div>
+                </div>
+                <Button variant="outline" size="sm" asChild>
+                  <Link to="/about">About</Link>
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </section>
 
