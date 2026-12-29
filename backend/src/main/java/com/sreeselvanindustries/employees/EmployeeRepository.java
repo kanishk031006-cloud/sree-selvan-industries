@@ -22,13 +22,13 @@ public interface EmployeeRepository extends JpaRepository<EmployeeEntity, UUID> 
             SELECT e FROM EmployeeEntity e
             JOIN com.sreeselvanindustries.users.UserEntity u ON u.id = e.userId
             WHERE e.deletedAt IS NULL AND u.deletedAt IS NULL
-              AND (:department IS NULL OR LOWER(e.department) = LOWER(:department))
+              AND (CAST(:department AS string) IS NULL OR LOWER(e.department) = LOWER(CAST(:department AS string)))
               AND (:isAvailable IS NULL OR e.isAvailable = :isAvailable)
               AND (:isActive IS NULL OR e.isActive = :isActive)
-              AND (:search IS NULL OR LOWER(u.fullName) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR LOWER(e.employeeCode) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR LOWER(e.designation) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR u.phone LIKE CONCAT('%', :search, '%'))
+              AND (CAST(:search AS string) IS NULL OR LOWER(u.fullName) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+                   OR LOWER(e.employeeCode) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+                   OR LOWER(e.designation) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+                   OR u.phone LIKE CONCAT('%', CAST(:search AS string), '%'))
             """)
     Page<EmployeeEntity> searchEmployees(
             @Param("department") String department,

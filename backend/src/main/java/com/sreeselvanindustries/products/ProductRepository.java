@@ -21,12 +21,12 @@ public interface ProductRepository extends JpaRepository<ProductEntity, UUID> {
               AND (:categoryId IS NULL OR p.categoryId = :categoryId)
               AND (:activeOnly IS NULL OR p.isActive = :activeOnly)
               AND (:featuredOnly IS NULL OR p.isFeatured = :featuredOnly)
-              AND (:catalogGroup IS NULL OR UPPER(COALESCE(p.catalogGroup, '')) = UPPER(:catalogGroup))
-              AND (:materialType IS NULL OR LOWER(COALESCE(p.materialType, '')) LIKE LOWER(CONCAT('%', :materialType, '%')))
-              AND (:search IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR LOWER(p.sku) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR LOWER(COALESCE(p.shortDescription, '')) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR LOWER(COALESCE(p.materialType, '')) LIKE LOWER(CONCAT('%', :search, '%')))
+              AND (CAST(:catalogGroup AS string) IS NULL OR UPPER(COALESCE(p.catalogGroup, '')) = UPPER(CAST(:catalogGroup AS string)))
+              AND (CAST(:materialType AS string) IS NULL OR LOWER(COALESCE(p.materialType, '')) LIKE LOWER(CONCAT('%', CAST(:materialType AS string), '%')))
+              AND (CAST(:search AS string) IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+                   OR LOWER(p.sku) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+                   OR LOWER(COALESCE(p.shortDescription, '')) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+                   OR LOWER(COALESCE(p.materialType, '')) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
             """)
     Page<ProductEntity> searchProducts(
             @Param("categoryId") UUID categoryId,

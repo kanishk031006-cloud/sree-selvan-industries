@@ -31,11 +31,11 @@ public interface CustomerRepository extends JpaRepository<CustomerEntity, UUID> 
               AND (:customerType IS NULL OR c.customerType = :customerType)
               AND (:isGuest IS NULL OR c.isGuest = :isGuest)
               AND (:isActive IS NULL OR c.isActive = :isActive)
-              AND (:search IS NULL OR LOWER(c.fullName) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR LOWER(COALESCE(c.businessName, '')) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR LOWER(c.customerCode) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR c.phone LIKE CONCAT('%', :search, '%')
-                   OR LOWER(COALESCE(c.email, '')) LIKE LOWER(CONCAT('%', :search, '%')))
+              AND (CAST(:search AS string) IS NULL OR LOWER(c.fullName) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+                   OR LOWER(COALESCE(c.businessName, '')) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+                   OR LOWER(c.customerCode) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+                   OR c.phone LIKE CONCAT('%', CAST(:search AS string), '%')
+                   OR LOWER(COALESCE(c.email, '')) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
             """)
     Page<CustomerEntity> searchCustomers(
             @Param("customerType") CustomerType customerType,
