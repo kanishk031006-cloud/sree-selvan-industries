@@ -31,9 +31,9 @@ public interface UserRepository extends JpaRepository<UserEntity, UUID> {
             WHERE u.deletedAt IS NULL
               AND (:userType IS NULL OR u.userType = :userType)
               AND (:activeOnly IS NULL OR u.isActive = :activeOnly)
-              AND (:search IS NULL OR LOWER(u.fullName) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR LOWER(COALESCE(u.email, '')) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR u.phone LIKE CONCAT('%', :search, '%'))
+              AND (CAST(:search AS string) IS NULL OR LOWER(u.fullName) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+                   OR LOWER(COALESCE(u.email, '')) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+                   OR u.phone LIKE CONCAT('%', CAST(:search AS string), '%'))
             """)
     Page<UserEntity> searchUsers(
             @Param("userType") UserType userType,

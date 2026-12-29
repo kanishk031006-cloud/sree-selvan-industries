@@ -15,10 +15,10 @@ public interface SupplierRepository extends JpaRepository<SupplierEntity, UUID> 
             SELECT s FROM SupplierEntity s
             WHERE s.deletedAt IS NULL
               AND (:activeOnly IS NULL OR s.isActive = :activeOnly)
-              AND (:search IS NULL OR LOWER(s.companyName) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR LOWER(s.supplierCode) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR LOWER(COALESCE(s.contactPerson, '')) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR s.phone LIKE CONCAT('%', :search, '%'))
+              AND (CAST(:search AS string) IS NULL OR LOWER(s.companyName) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+                   OR LOWER(s.supplierCode) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+                   OR LOWER(COALESCE(s.contactPerson, '')) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+                   OR s.phone LIKE CONCAT('%', CAST(:search AS string), '%'))
             """)
     Page<SupplierEntity> searchSuppliers(
             @Param("activeOnly") Boolean activeOnly,

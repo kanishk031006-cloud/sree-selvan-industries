@@ -18,9 +18,9 @@ public interface MaterialRepository extends JpaRepository<MaterialEntity, UUID> 
             WHERE m.deletedAt IS NULL
               AND (:categoryId IS NULL OR m.categoryId = :categoryId)
               AND (:activeOnly IS NULL OR m.isActive = :activeOnly)
-              AND (:search IS NULL OR LOWER(m.name) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR LOWER(m.materialCode) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR LOWER(COALESCE(m.grade, '')) LIKE LOWER(CONCAT('%', :search, '%')))
+              AND (CAST(:search AS string) IS NULL OR LOWER(m.name) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+                   OR LOWER(m.materialCode) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+                   OR LOWER(COALESCE(m.grade, '')) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
             """)
     Page<MaterialEntity> searchMaterials(
             @Param("categoryId") UUID categoryId,

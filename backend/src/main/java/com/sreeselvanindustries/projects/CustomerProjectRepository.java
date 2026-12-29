@@ -24,9 +24,9 @@ public interface CustomerProjectRepository extends JpaRepository<CustomerProject
             WHERE p.isActive = true
               AND (:customerId IS NULL OR p.customerId = :customerId)
               AND (:status IS NULL OR p.status = :status)
-              AND (:search IS NULL OR LOWER(p.projectName) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR LOWER(p.projectCode) LIKE LOWER(CONCAT('%', :search, '%'))
-                   OR LOWER(COALESCE(p.siteEngineer, '')) LIKE LOWER(CONCAT('%', :search, '%')))
+              AND (CAST(:search AS string) IS NULL OR LOWER(p.projectName) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+                   OR LOWER(p.projectCode) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+                   OR LOWER(COALESCE(p.siteEngineer, '')) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
             """)
     Page<CustomerProjectEntity> searchProjects(
             @Param("customerId") UUID customerId,
